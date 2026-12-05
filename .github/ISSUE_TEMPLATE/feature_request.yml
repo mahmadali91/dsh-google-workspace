@@ -1,0 +1,35 @@
+name: Идея или новая интеграция
+description: Чего не хватает — инструмент, сервис Google, поведение
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Задача
+      description: Что вы пытались сделать и что мешает
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Область
+      options:
+        - Новый сервис Google (Slides, Forms, Photos…)
+        - Новый инструмент для существующего сервиса
+        - Улучшение входа / разрешений
+        - Документация
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Как это должно выглядеть
+      description: Имя инструмента, параметры, ожидаемый результат
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Готовы помочь?
+      options:
+        - label: Могу протестировать изменение
+        - label: Могу прислать pull request
