@@ -19,7 +19,8 @@
     "docs",
     "icon.svg",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {
@@ -51,5 +52,11 @@
   "bugs": {
     "url": "https://github.com/mahmadali91/dsh-google-workspace/issues"
   },
-  "author": "mahmadali91"
+  "author": "mahmadali91",
+  "scripts": {
+    "test": "node test/smoke.mjs && node test/api.flow.mjs && node test/oauth.flow.mjs",
+    "test:smoke": "node test/smoke.mjs",
+    "test:api": "node test/api.flow.mjs",
+    "test:oauth": "node test/oauth.flow.mjs"
+  }
 }
