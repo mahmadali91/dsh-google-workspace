@@ -1,5 +1,9 @@
 # dsh-google-workspace
 
+[![tests](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+
 Документы Google Docs и таблицы Google Sheets для DeepSeek Harness: найти файл, прочитать, дописать, заменить текст, записать строки в таблицу — из обычного диалога с агентом.
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы без вашего участия. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
@@ -136,6 +140,28 @@ https://github.com/mahmadali91/dsh-google-workspace
 | `invalid_grant` / доступ перестал работать | `gws_auth action=forget`, затем `action=start` |
 | «Не удалось занять loopback-порт» | Укажите свободный `port` в настройках |
 | После согласия страница не открылась | DSH должен быть запущен, ссылку нельзя открывать с телефона: редирект идёт на 127.0.0.1 |
+
+## Разработка
+
+```sh
+npm test          # все проверки: смоук, API-поток, OAuth-поток
+npm run test:api  # только инструменты на заглушке Google API
+```
+
+- Зависимостей нет: только стандартная библиотека Node (>= 20).
+- `lib/tools.js` — описания инструментов, `lib/google.js` — REST-эндпоинты,
+  `lib/oauth.js` — вход и refresh, `lib/store.js` — хранение доступа.
+- Новый инструмент = функция в `lib/google.js` + определение в `lib/tools.js` +
+  строка в тесте `test/api.flow.mjs`; схемы параметров проверяет тест на поддерживаемое
+  подмножество JSON Schema.
+- CI (GitHub Actions) гоняет все три набора на Node 20 и 22 при каждом push и pull request,
+  поэтому чужие изменения в OAuth-потоке не пройдут молча.
+
+## Скриншоты
+
+Реальный скриншот диалога содержал бы ваши письма и таблицы, поэтому в репозитории только
+схема работы — [docs/preview.svg](docs/preview.svg). Обезличенные скриншоты приветствуются
+в pull request.
 
 ## Ограничения
 
