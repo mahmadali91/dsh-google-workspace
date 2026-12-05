@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Диалог с инструментами документов и таблиц Google">
+  <rect x="0" y="0" width="640" height="300" fill="#f7f7f8"/>
+  <rect x="32" y="28" width="576" height="244" rx="14" fill="#ffffff" stroke="#e3e3e6"/>
+  <rect x="56" y="52" width="220" height="14" rx="7" fill="#4285F4" opacity="0.9"/>
+  <rect x="56" y="86" width="420" height="10" rx="5" fill="#d7d7dc"/>
+  <rect x="56" y="106" width="360" height="10" rx="5" fill="#d7d7dc"/>
+  <rect x="56" y="140" width="496" height="52" rx="10" fill="#f1f6fe" stroke="#cfe0fb"/>
+  <rect x="72" y="154" width="120" height="9" rx="4.5" fill="#4285F4" opacity="0.8"/>
+  <rect x="72" y="170" width="300" height="9" rx="4.5" fill="#b9cdec"/>
+  <rect x="56" y="208" width="496" height="44" rx="10" fill="#f2fbf5" stroke="#cfe9d9"/>
+  <g fill="#34A853" opacity="0.85">
+    <rect x="72" y="220" width="60" height="8" rx="4"/>
+    <rect x="140" y="220" width="60" height="8" rx="4"/>
+    <rect x="208" y="220" width="60" height="8" rx="4"/>
+    <rect x="72" y="234" width="60" height="8" rx="4"/>
+    <rect x="140" y="234" width="60" height="8" rx="4"/>
+    <rect x="208" y="234" width="60" height="8" rx="4" fill="#FBBC05"/>
+  </g>
+  <circle cx="576" cy="68" r="10" fill="#EA4335" opacity="0.9"/>
+</svg>

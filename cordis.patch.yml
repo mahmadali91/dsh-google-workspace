@@ -1,0 +1,30 @@
+# Бандл dsh-google-workspace: строка плагина, регистрирующая инструменты
+# gws_auth / gdrive_search / gdoc_* / gsheet_*.
+#
+# Строка уже приходит из этого патча. Свой cordis.patch.yml (профиль desktop:
+# ~/.dsh/profiles/desktop/cordis.patch.yml) нужен только чтобы переопределить config —
+# и помните, что config перекрывает строку целиком.
+#
+# Обычный путь настройки — «Настройки → Плагины → Google Документы и таблицы»:
+# поля clientId и clientSecret объявлены в Config плагина и применяются без перезапуска.
+#
+# Через файл профиля это выглядит так:
+#
+#   - id: google-workspace
+#     name: 'dsh-google-workspace'
+#     config:
+#       clientId: '<id>.apps.googleusercontent.com'
+#       clientSecret: '<secret>'
+#     # clientFile: /path/client_secret_*.json   # вместо пары clientId/clientSecret
+#     # port: 53682                              # начальный loopback-порт входа
+#     # tokenFile: ~/.dsh/google-workspace/grant.json
+#     # scopes: [...]                            # по умолчанию Docs + Sheets + Drive + e-mail
+#     # maxChars: 20000
+#     # timeoutMs: 30000
+#     # authWaitMin: 15
+#
+# Без ключей плагин всё равно загружается: инструменты возвращают подсказку, что настроить.
+- insert:
+    - id: google-workspace
+      name: 'dsh-google-workspace'
+      config: {}

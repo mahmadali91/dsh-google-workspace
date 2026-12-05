@@ -1,0 +1,310 @@
+/**
+ * Смоук-тест: конфигурация, OAuth-ссылка, разбор документа, нормализация значений
+ * и регистрация инструментов на поддельном контексте хоста.
+ *
+ * Запуск: node test/smoke.mjs
+ */
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+// Тесты не должны видеть реальные файлы пользователя: подменяем HOME до первых вызовов.
+process.env.HOME = mkdtempSync(join(tmpdir(), 'dsh-gw-test-home-'));
+process.env.USERPROFILE = process.env.HOME;
+
+import { apply } from '../index.js';
+import { resolveConfig, DEFAULT_SCOPES } from '../lib/config.js';
+import { buildAuthUrl } from '../lib/oauth.js';
+import { appendPrefix, flattenDocument, documentEndIndex } from '../lib/text.js';
+import { fileIdOf, normalizeValues, toRange } from '../lib/tools.js';
+
+const tests = [];
+const test = (name, run) => tests.push({ name, run });
+
+test('конфигурация: значения по умолчанию', () => {
+  const cfg = resolveConfig(undefined);
+  assert.equal(cfg.port, 53682);
+  assert.equal(cfg.maxChars, 20000);
+  assert.equal(cfg.timeoutMs, 30000);
+  assert.deepEqual(cfg.scopes, DEFAULT_SCOPES);
+  assert.match(cfg.tokenFile, /grant\.json$/);
+});
+
+test('конфигурация: поля строки плагина и отсев мусора', () => {
+  const cfg = resolveConfig({ clientId: ' id ', port: 70000, maxChars: 5, scopes: ['a', '', 3] });
+  assert.equal(cfg.clientId, 'id');
+  assert.equal(cfg.port, 53682);
+  assert.equal(cfg.maxChars, 20000);
+  assert.deepEqual(cfg.scopes, ['a']);
+});
+
+test('OAuth-ссылка содержит обязательные параметры', () => {
+  const url = new URL(
+    buildAuthUrl({
+      clientId: 'cid',
+      redirectUri: 'http://127.0.0.1:53682/oauth2callback',
+      scopes: DEFAULT_SCOPES,
+      state: 'st',
+      challenge: 'ch',
+    }),
+  );
+  assert.equal(url.origin + url.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
+  assert.equal(url.searchParams.get('client_id'), 'cid');
+  assert.equal(url.searchParams.get('access_type'), 'offline');
+  assert.equal(url.searchParams.get('prompt'), 'consent');
+  assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
+  assert.equal(url.searchParams.get('redirect_uri'), 'http://127.0.0.1:53682/oauth2callback');
+  assert.equal(url.searchParams.get('scope'), DEFAULT_SCOPES.join(' '));
+});
+
+test('документ разбирается в текст, таблицы идут построчно', () => {
+  const document = {
+    body: {
+      content: [
+        {
+          paragraph: {
+            elements: [
+              { textRun: { content: 'Заголовок' } },
+              { inlineObjectElement: {} },
+              { textRun: { content: '\n' } },
+            ],
+          },
+          endIndex: 12,
+        },
+        {
+          table: {
+            tableRows: [
+              { tableCells: [{ content: [{ paragraph: { elements: [{ textRun: { content: 'A\n' } }] } }] }] },
+              { tableCells: [{ content: [{ paragraph: { elements: [{ textRun: { content: 'B\n' } }] } }] }] },
+            ],
+          },
+          endIndex: 30,
+        },
+      ],
+    },
+  };
+  const flat = flattenDocument(document, 1000);
+  assert.equal(flat.truncated, false);
+  assert.match(flat.text, /Заголовок\[изображение\]/);
+  assert.match(flat.text, /\| A \|/);
+  assert.match(flat.text, /\| B \|/);
+  assert.equal(documentEndIndex(document), 29);
+  const short = flattenDocument(document, 5);
+  assert.equal(short.truncated, true);
+  assert.equal(short.text.length, 5);
+});
+
+test('values нормализуются в двумерный массив', () => {
+  assert.deepEqual(normalizeValues([['a', 1, true, null]]), [['a', 1, true, '']]);
+  assert.deepEqual(normalizeValues(['a', 2]), [['a', 2]]);
+  assert.throws(() => normalizeValues([]), /непустым массивом/);
+});
+
+test('range: строка передаётся как есть, пустая — ошибка', () => {
+  assert.equal(toRange(' Лист1!A1:B2 '), 'Лист1!A1:B2');
+  assert.throws(() => toRange(undefined, undefined), /range/);
+});
+
+test('apply регистрирует двадцать три инструмента', async () => {
+  const registered = [];
+  const ctx = {
+    tools: { register: (definition) => (registered.push(definition), () => {}) },
+    effect: () => {},
+  };
+  apply(ctx, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
+  assert.deepEqual(
+    registered.map((item) => item.name).sort(),
+    [
+      'calendar_create_event',
+      'calendar_events',
+      'contacts_search',
+      'drive_download',
+      'drive_upload',
+      'gdoc_append',
+      'gdoc_create',
+      'gdoc_read',
+      'gdoc_replace',
+      'gdrive_search',
+      'gmail_labels',
+      'gmail_read',
+      'gmail_search',
+      'gmail_send',
+      'gsheet_append',
+      'gsheet_create',
+      'gsheet_read',
+      'gsheet_write',
+      'gws_auth',
+      'tasks_add',
+      'tasks_complete',
+      'tasks_list',
+      'tasks_lists',
+    ],
+  );
+  for (const definition of registered) {
+    assert.equal(typeof definition.description, 'string');
+    assert.ok(definition.description.length > 20);
+    assert.equal(definition.parameters.type, 'object');
+    assert.equal(typeof definition.output.render, 'function');
+    assert.equal(typeof definition.execute, 'function');
+  }
+});
+
+test('без гранта статус честно сообщает об отсутствии доступа', async () => {
+  const registered = [];
+  const ctx = {
+    tools: { register: (definition) => (registered.push(definition), () => {}) },
+    effect: () => {},
+  };
+  apply(ctx, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
+  const auth = registered.find((item) => item.name === 'gws_auth');
+  const status = await auth.execute({ action: 'status' }, {});
+  assert.equal(status.authorized, false);
+  assert.match(status.hint, /OAuth-клиент/);
+});
+
+test('без ключей операция с документом просит настроить OAuth-клиент', async () => {
+  const registered = [];
+  const ctx = {
+    tools: { register: (definition) => (registered.push(definition), () => {}) },
+    effect: () => {},
+  };
+  apply(ctx, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
+  const read = registered.find((item) => item.name === 'gdoc_read');
+  await assert.rejects(() => read.execute({ fileId: 'abc' }, {}), /OAuth-клиент/);
+});
+
+test('с ключами, но без входа операция просит выполнить вход', async () => {
+  const registered = [];
+  const ctx = {
+    tools: { register: (definition) => (registered.push(definition), () => {}) },
+    effect: () => {},
+  };
+  apply(ctx, {
+    clientId: 'cid',
+    clientSecret: 'sec',
+    tokenFile: '/tmp/nonexistent-dsh-google/grant.json',
+  });
+  const read = registered.find((item) => item.name === 'gdoc_read');
+  await assert.rejects(() => read.execute({ fileId: 'abc' }, {}), /gws_auth/);
+});
+
+test('status различает «нет ключей» и «нет входа»', async () => {
+  const build = (config) => {
+    const registered = [];
+    apply(
+      { tools: { register: (d) => (registered.push(d), () => {}) }, effect: () => {} },
+      config,
+    );
+    return registered.find((item) => item.name === 'gws_auth');
+  };
+  const withoutKeys = await build({ tokenFile: '/tmp/nonexistent-dsh-google/grant.json' }).execute(
+    { action: 'status' },
+    {},
+  );
+  assert.equal(withoutKeys.authorized, false);
+  assert.equal(withoutKeys.clientConfigured, false);
+  assert.match(withoutKeys.hint, /OAuth-клиент/);
+
+  const withKeys = await build({
+    clientId: 'cid',
+    clientSecret: 'sec',
+    tokenFile: '/tmp/nonexistent-dsh-google/grant.json',
+  }).execute({ action: 'status' }, {});
+  assert.equal(withKeys.clientConfigured, true);
+  assert.match(withKeys.hint, /gws_auth/);
+});
+
+test('volatile-поля конфигурации читаются через .get()', () => {
+  const cfg = resolveConfig({
+    clientId: { get: () => 'cid' },
+    port: { get: () => 54000 },
+    maxChars: { get: () => 5000 },
+    scopes: { get: () => ['a'] },
+  });
+  assert.equal(cfg.clientId, 'cid');
+  assert.equal(cfg.port, 54000);
+  assert.equal(cfg.maxChars, 5000);
+  assert.deepEqual(cfg.scopes, ['a']);
+});
+
+test('ссылка на файл превращается в id, голый id сохраняется', () => {
+  assert.equal(fileIdOf('https://docs.google.com/document/d/abc123456789/edit'), 'abc123456789');
+  assert.equal(fileIdOf('https://docs.google.com/spreadsheets/d/xyz987654321/edit#gid=0'), 'xyz987654321');
+  assert.equal(fileIdOf('https://drive.google.com/open?id=id0000000001'), 'id0000000001');
+  assert.equal(fileIdOf(' abc123456789 '), 'abc123456789');
+  assert.equal(fileIdOf(''), undefined);
+});
+
+test('appendPrefix отделяет новый абзац от заполненного', () => {
+  const paragraph = (text) => ({
+    body: {
+      content: [
+        { paragraph: { elements: [{ textRun: { content: text } }] }, endIndex: text.length + 1 },
+        { sectionBreak: {}, endIndex: text.length + 1 },
+      ],
+    },
+  });
+  assert.equal(appendPrefix(paragraph('Привет\n')), '\n');
+  assert.equal(appendPrefix(paragraph('\n')), '');
+  assert.equal(appendPrefix({ body: { content: [] } }), '');
+});
+
+test('схемы инструментов не выходят за поддерживаемое подмножество JSON Schema', async () => {
+  const allowed = new Set([
+    'type',
+    'oneOf',
+    'properties',
+    'required',
+    'additionalProperties',
+    'items',
+    'enum',
+    'const',
+    'description',
+    'title',
+    'default',
+    'examples',
+  ]);
+  const problems = [];
+  const visit = (node, path) => {
+    if (node === null || typeof node !== 'object' || Array.isArray(node)) return;
+    for (const key of Object.keys(node)) {
+      if (!allowed.has(key)) problems.push(path + '.' + key + ' не поддерживается');
+    }
+    if (Object.hasOwn(node, 'oneOf')) {
+      if (Object.hasOwn(node, 'type')) problems.push(path + ': type и oneOf вместе');
+      if (!Array.isArray(node.oneOf) || node.oneOf.length < 2) problems.push(path + '.oneOf должен иметь >= 2 ветвей');
+      (node.oneOf ?? []).forEach((branch, index) => visit(branch, path + '.oneOf[' + index + ']'));
+    }
+    for (const [key, child] of Object.entries(node.properties ?? {})) visit(child, path + '.properties.' + key);
+    if (node.items !== undefined) visit(node.items, path + '.items');
+  };
+  const registered = [];
+  apply(
+    { tools: { register: (definition) => (registered.push(definition), () => {}) }, effect: () => {} },
+    { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' },
+  );
+  for (const definition of registered) {
+    visit(definition.parameters, definition.name + '.parameters');
+    visit(definition.output.schema, definition.name + '.output');
+  }
+  assert.deepEqual(problems, []);
+});
+
+let failed = 0;
+for (const { name, run } of tests) {
+  try {
+    await run();
+    console.log('ok   ' + name);
+  } catch (error) {
+    failed += 1;
+    console.log('FAIL ' + name);
+    console.log(String(error?.stack ?? error));
+  }
+}
+if (failed > 0) {
+  console.log('\n' + failed + ' of ' + tests.length + ' failed');
+  process.exitCode = 1;
+} else {
+  console.log('\nall ' + tests.length + ' checks passed');
+}

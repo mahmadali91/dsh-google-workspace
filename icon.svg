@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Документы и таблицы Google">
+  <rect x="6" y="10" width="30" height="44" rx="5" fill="#4285F4"/>
+  <rect x="12" y="18" width="18" height="3" rx="1.5" fill="#fff" opacity="0.92"/>
+  <rect x="12" y="26" width="18" height="3" rx="1.5" fill="#fff" opacity="0.92"/>
+  <rect x="12" y="34" width="12" height="3" rx="1.5" fill="#fff" opacity="0.92"/>
+  <rect x="28" y="20" width="30" height="30" rx="5" fill="#34A853"/>
+  <g fill="#fff" opacity="0.95">
+    <rect x="34" y="26" width="8" height="6" rx="1.2"/>
+    <rect x="45" y="26" width="8" height="6" rx="1.2"/>
+    <rect x="34" y="35" width="8" height="6" rx="1.2"/>
+    <rect x="45" y="35" width="8" height="6" rx="1.2" fill="#FBBC05"/>
+  </g>
+  <circle cx="50" cy="14" r="5" fill="#EA4335"/>
+</svg>

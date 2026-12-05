@@ -1,0 +1,15 @@
+# зависимости (плагин работает без них)
+node_modules/
+pnpm-lock.yaml
+
+# личные данные и секреты — никогда не коммитить
+client_secret*.json
+client.json
+grant.json
+*.token
+.env
+.env.*
+
+# системный мусор
+.DS_Store
+*.log
