@@ -1,6 +1,6 @@
 {
   "name": "dsh-google-workspace",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Google Docs, Sheets, Gmail, Calendar, Tasks, Contacts and Drive tools for DeepSeek Harness. Own OAuth flow inside the plugin, no MCP server or cloud middleman.",
   "type": "module",
   "main": "index.js",
