@@ -1,5 +1,6 @@
 # dsh-google-workspace
 
+[![npm version](https://img.shields.io/npm/v/dsh-google-workspace.svg)](https://www.npmjs.com/package/dsh-google-workspace)
 [![tests](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
@@ -8,12 +9,17 @@
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы без вашего участия. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
 
-## Установка из GitHub
+## Установка
 
+Из npm — одна команда:
+
+```sh
+dsh plugin add dsh-google-workspace
 ```
-Plugins → Add plugin → вставить ссылку на репозиторий
-https://github.com/mahmadali91/dsh-google-workspace
-```
+
+Или через интерфейс: **Plugins → Add plugin** → вставить
+`dsh-google-workspace` (npm) либо ссылку на репозиторий
+`https://github.com/mahmadali91/dsh-google-workspace`.
 
 Плагин ставится в профиль DSH как обычный бандл. После установки заполните
 `clientId`/`clientSecret` (см. ниже) и перезапустите DSH — инструменты появятся
