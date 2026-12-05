@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Smoke checks (config, OAuth URL, document parsing, schemas)
+        run: node test/smoke.mjs
+
+      - name: API flow (23 tools against a stubbed Google API)
+        run: node test/api.flow.mjs
+
+      - name: OAuth flow (loopback redirect, PKCE, token refresh)
+        run: node test/oauth.flow.mjs
