@@ -3,6 +3,14 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [0.2.1] — 2026-12-05
+
+### Добавлено
+
+- GitHub Actions: тесты на Node 20 и 22 при каждом push и pull request.
+- Шаблоны issue (ошибка, идея) и pull request с чек-листом «нет секретов в диффе».
+- Раздел «Разработка» в README, бейджи CI/лицензии/Node.
+
 ## [0.2.0] — 2026-12-05
 
 Первая публичная версия.
