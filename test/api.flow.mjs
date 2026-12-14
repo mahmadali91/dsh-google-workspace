@@ -173,6 +173,53 @@ globalThis.fetch = async (url, init = {}) => {
     const id = decodeURIComponent(target.split('/files/')[1].split('?')[0]);
     return json({ id, name: 'Документ', mimeType: 'application/vnd.google-apps.document' });
   }
+  if (target.startsWith('https://analyticsadmin.googleapis.com/v1beta/accountSummaries')) {
+    return json({
+      accountSummaries: [
+        {
+          account: 'accounts/1',
+          displayName: 'Основной аккаунт',
+          propertySummaries: [
+            { property: 'properties/111', displayName: 'Сайт example.com' },
+            { property: 'properties/222', displayName: 'Магазин' },
+          ],
+        },
+      ],
+    });
+  }
+  if (target.includes(':runReport')) {
+    return json({
+      rowCount: 2,
+      dimensionHeaders: [{ name: 'date' }],
+      metricHeaders: [{ name: 'activeUsers' }, { name: 'sessions' }],
+      rows: [
+        { dimensionValues: [{ value: '20261201' }], metricValues: [{ value: '10' }, { value: '20' }] },
+        { dimensionValues: [{ value: '20261202' }], metricValues: [{ value: '7' }, { value: '9' }] },
+      ],
+    });
+  }
+  if (target.includes(':runRealtimeReport')) {
+    return json({
+      rowCount: 1,
+      rows: [{ dimensionValues: [{ value: 'RU' }], metricValues: [{ value: '3' }] }],
+    });
+  }
+  if (target === 'https://www.googleapis.com/webmasters/v3/sites') {
+    return json({
+      siteEntry: [
+        { siteUrl: 'https://example.com/', permissionLevel: 'siteOwner' },
+        { siteUrl: 'sc-domain:example.org', permissionLevel: 'siteFullUser' },
+      ],
+    });
+  }
+  if (target.includes('/searchAnalytics/query')) {
+    return json({
+      rows: [
+        { keys: ['ozon аналитика'], clicks: 10, impressions: 100, ctr: 0.1, position: 3.5 },
+        { keys: ['магниты'], clicks: 4, impressions: 40, ctr: 0.1, position: 7.25 },
+      ],
+    });
+  }
   throw new Error('неожиданный запрос: ' + method + ' ' + target);
 };
 
@@ -369,10 +416,63 @@ const downloaded = await run('drive_download', { fileId: 'doc1', path: join(work
 assert.equal(downloaded.path, join(workDir, 'out.docx'));
 assert.equal(await readFile(join(workDir, 'out.docx'), 'utf8'), 'PK-xlsx-bytes');
 
+// GA4 и Search Console
+const gaProps = await run('ga4_properties', {});
+assert.equal(gaProps.count, 1);
+assert.equal(gaProps.accounts[0].properties[1].property, 'properties/222');
+
+const report = await run('ga4_report', {
+  propertyId: 'properties/111',
+  metrics: ['activeUsers', 'sessions'],
+  dimensions: ['date'],
+  startDate: '2026-12-01',
+  endDate: '2026-12-02',
+  limit: 2,
+  orderBy: 'activeUsers',
+});
+assert.equal(report.rowCount, 2);
+assert.deepEqual(report.rows[0], ['20261201', '10', '20']);
+const reportBody = JSON.parse(captured.filter((call) => call.url.includes(':runReport')).pop().body);
+assert.deepEqual(reportBody.dateRanges, [{ startDate: '2026-12-01', endDate: '2026-12-02' }]);
+assert.deepEqual(reportBody.metrics, [{ name: 'activeUsers' }, { name: 'sessions' }]);
+assert.deepEqual(reportBody.orderBys, [{ metric: { metricName: 'activeUsers' }, desc: true }]);
+assert.equal(reportBody.limit, '2');
+
+const realtime = await run('ga4_report', { propertyId: '111', metrics: ['activeUsers'], realtime: true });
+assert.equal(realtime.realtime, true);
+assert.equal(realtime.rowCount, 1);
+const realtimeBody = JSON.parse(captured.filter((call) => call.url.includes(':runRealtimeReport')).pop().body);
+assert.equal(realtimeBody.dateRanges, undefined, 'в realtime-отчёте не должно быть dateRanges');
+
+const sites = await run('gsc_sites', {});
+assert.equal(sites.count, 2);
+assert.equal(sites.sites[0].permissionLevel, 'siteOwner');
+
+const gsc = await run('gsc_query', { siteUrl: 'sc-domain:example.org', rowLimit: 5 });
+assert.equal(gsc.count, 2);
+assert.equal(gsc.rows[0].clicks, 10);
+assert.equal(gsc.rows[0].ctr, 0.1);
+assert.deepEqual(gsc.dimensions, ['query']);
+const gscCall = captured.filter((call) => call.url.includes('/searchAnalytics/query')).pop();
+assert.match(decodeURIComponent(gscCall.url), /webmasters\/v3\/sites\/sc-domain:example\.org\/searchAnalytics\/query/);
+const gscBody = JSON.parse(gscCall.body);
+assert.equal(gscBody.rowLimit, 5);
+assert.deepEqual(gscBody.dimensions, ['query']);
+assert.match(gscBody.startDate, /^\d{4}-\d{2}-\d{2}$/);
+
+for (const [name, value] of [
+  ['ga4_properties', gaProps],
+  ['ga4_report', report],
+  ['gsc_sites', sites],
+  ['gsc_query', gsc],
+]) {
+  assert.ok(!JSON.stringify(value).includes('undefined'), name + ': в результате есть undefined');
+}
+
 // Тексты отчётов читаются человеком.
 const rendered = registered.get('gdoc_append').output.render({}, { chars: 5, title: 'Отчёт', url: 'u' });
 assert.equal(rendered[0].type, 'text');
 assert.match(rendered[0].text, /Дописано 5 символов/);
 
-console.log('ok   api flow: 23 инструмента, адреса, параметры и разбор ответов');
+console.log('ok   api flow: 27 инструментов, адреса, параметры и разбор ответов');
 process.exit(0);

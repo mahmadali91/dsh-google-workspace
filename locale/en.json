@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Google Docs, Sheets & Mail",
-    "description": "Works with Google as your account: Docs and Sheets (read, edit, create), Gmail (search, read, send), Calendar (events and creation), Google Tasks, Contacts and Drive files (upload and download). Needs your own Google Cloud OAuth client (Desktop app) with the APIs enabled; permissions are granted once via gws_auth action=start and the refresh token is stored as a credentials record. Requests full Drive access, Gmail read and send, Calendar, Tasks and Contacts read.",
+    "title": "Google Docs, Sheets, Mail & Analytics",
+    "description": "Works with Google as your account: Docs and Sheets (read, edit, create), Drive (search, upload, download, export), Gmail (search, read, send), Calendar, Google Tasks, Contacts, plus Google Analytics 4 reports and Google Search Console data (clicks, impressions, CTR, positions). Needs your own Google Cloud OAuth client (Desktop app) with the APIs enabled; permissions are granted once via gws_auth action=start and the refresh token is stored as a credentials record. Requests full Drive access, Gmail read and send, Calendar, Tasks, Contacts read, GA4 read and Search Console read.",
     "detail": "docs/DETAIL.en.md"
   }
 }

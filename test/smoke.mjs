@@ -106,7 +106,7 @@ test('range: строка передаётся как есть, пустая —
   assert.throws(() => toRange(undefined, undefined), /range/);
 });
 
-test('apply регистрирует двадцать три инструмента', async () => {
+test('apply регистрирует двадцать семь инструментов', async () => {
   const registered = [];
   const ctx = {
     tools: { register: (definition) => (registered.push(definition), () => {}) },
@@ -121,6 +121,8 @@ test('apply регистрирует двадцать три инструмен�
       'contacts_search',
       'drive_download',
       'drive_upload',
+      'ga4_properties',
+      'ga4_report',
       'gdoc_append',
       'gdoc_create',
       'gdoc_read',
@@ -130,6 +132,8 @@ test('apply регистрирует двадцать три инструмен�
       'gmail_read',
       'gmail_search',
       'gmail_send',
+      'gsc_query',
+      'gsc_sites',
       'gsheet_append',
       'gsheet_create',
       'gsheet_read',
