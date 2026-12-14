@@ -3,6 +3,25 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [0.3.0] — 2026-12-14
+
+### Добавлено
+
+- **Google Analytics 4**: `ga4_properties` (аккаунты и свойства из Analytics Admin API) и
+  `ga4_report` (Analytics Data API: `runReport` и `runRealtimeReport` с метриками, разрезами,
+  периодом, сортировкой и лимитом строк).
+- **Google Search Console**: `gsc_sites` (подтверждённые сайты и уровень доступа) и
+  `gsc_query` (клики, показы, CTR, позиция в разрезах query/page/country/device/date).
+- Новые разрешения: `analytics.readonly` и `webmasters.readonly` — только чтение.
+- Всего инструментов: **27**.
+
+### Обновлено
+
+- README, локали и экран настроек перечисляют новые API, которые нужно включить в Google Cloud:
+  Analytics Admin API, Analytics Data API и Search Console API.
+- При смене набора разрешений `gws_auth status` показывает недостающие, а ошибка 403
+  подсказывает выполнить `forget` + `start`.
+
 ## [0.2.2] — 2026-12-05
 
 Текущая версия в npm (`latest`). Содержимое то же, что 0.2.1; версия поднята из-за задержки
