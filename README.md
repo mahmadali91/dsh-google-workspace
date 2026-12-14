@@ -5,7 +5,7 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
-Документы Google Docs и таблицы Google Sheets для DeepSeek Harness: найти файл, прочитать, дописать, заменить текст, записать строки в таблицу — из обычного диалога с агентом.
+Google Workspace для DeepSeek Harness: Документы, Таблицы, Диск, Gmail, Календарь, Задачи, Контакты, а также отчёты Google Analytics 4 и данные Google Search Console — из обычного диалога с агентом.
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы без вашего участия. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
 
@@ -34,8 +34,10 @@ dsh plugin add dsh-google-workspace
 
 1. Откройте [Personal mode onboarding](https://console.cloud.google.com/auth/overview/personal) в Google Cloud Console (кнопка создаёт проект и OAuth-клиент для личного использования).
 2. Тип приложения — **Desktop app**. С типом «Web application» вход упадёт с `redirect_uri_mismatch`: плагин слушает loopback-адрес.
-3. В том же проекте включите **Google Docs API**, **Google Sheets API**, **Google Drive API**,
-   **Gmail API**, **Google Calendar API**, **Google Tasks API** и **People API** (контакты).
+3. В том же проекте включите нужные API: **Google Docs API**, **Google Sheets API**,
+   **Google Drive API**, **Gmail API**, **Google Calendar API**, **Google Tasks API**,
+   **People API** (контакты), **Analytics Admin API**, **Analytics Data API**
+   и **Search Console API**.
 4. Скопируйте `client_id` и `client_secret`.
 
 ## Установка
@@ -89,6 +91,10 @@ dsh plugin add dsh-google-workspace
 | `gsheet_write` | Записать значения, начиная с левого верхнего угла диапазона |
 | `gsheet_append` | Добавить строки после последней заполненной |
 | `gsheet_create` | Создать таблицу, при желании с листами |
+| `ga4_properties` | Аккаунты и свойства GA4 с id `properties/...` |
+| `ga4_report` | Отчёт GA4: метрики и разрезы за период или в реальном времени |
+| `gsc_sites` | Сайты, подтверждённые в Search Console, с уровнем доступа |
+| `gsc_query` | Клики, показы, CTR и позиции из Search Console по запросам, страницам, странам, устройствам, датам |
 | `gmail_search` | Поиск писем запросом Gmail (`from:`, `subject:`, `newer_than:7d`, `is:unread`) |
 | `gmail_read` | Письмо целиком: отправитель, тема, дата, текст (HTML → текст) |
 | `gmail_send` | Отправить письмо от вашего имени (вложения не поддерживаются) |
@@ -123,7 +129,10 @@ dsh plugin add dsh-google-workspace
 
 - Запрашиваются: документы Docs, таблицы Sheets, **полный доступ к Google Диску** (поиск по названию,
   загрузка и скачивание файлов), **чтение и отправка почты Gmail**, полный доступ к календарю,
-  задачи и чтение контактов, плюс e-mail аккаунта.
+  задачи, чтение контактов, **чтение Google Analytics 4** (`analytics.readonly`) и
+  **чтение Google Search Console** (`webmasters.readonly`), плюс e-mail аккаунта.
+- GA4 и Search Console доступны **только на чтение**: плагин не меняет настройки свойств,
+  не создаёт цели и не правит карты сайта.
 - `gmail_send` отправляет письмо сразу и без отмены: агент должен показать адресата, тему и текст до вызова.
 - Плагин не хранит копии документов: каждый инструмент делает запрос к Google API в момент вызова.
 - `gdoc_replace` и `gsheet_write` меняют данные сразу; откат возможен только через историю
@@ -176,4 +185,7 @@ npm run test:api  # только инструменты на заглушке Go
 - `gdoc_read` не читает колонтитулы, сноски, комментарии и вкладки; изображения видны как `[изображение]`.
 - Вложения в письмах не читаются и не отправляются; стили и картинки в Docs не поддерживаются.
 - Slides, Forms, Keep и Google Photos в эту версию не входят.
+- В GA4 доступны отчёты (`runReport`, `runRealtimeReport`) и список аккаунтов; изменение
+  свойств, аудиторий и целей не поддерживается. В Search Console — список сайтов и
+  `searchAnalytics/query`; карты сайта, индексирование и запросы на переобход не поддерживаются.
 - Ссылка входа живёт на 127.0.0.1, поэтому открывать её нужно на той же машине.
