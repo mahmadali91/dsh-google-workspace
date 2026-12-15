@@ -16,7 +16,7 @@
 - Google Analytics MCP (stdio, on-demand): живой read-only вызов get_account_summaries успешно вернул 4 account summary (включая GA4-свойства). ADC создан локально из уже выданного нативному плагину гранта с analytics.readonly; файл 0600.
 - gwscli: вход выполнен (gwscli auth login --bundle=readonly, 17 read-only scopes). Живая read-only команда gwscli drive list_recent_files --pageSize 1 успешно вернула 1 файл. Для gwscli в проекте personal-mode-app (909260855324) включены официальные API: drivemcp, gmailmcp, docsmcp, sheetsmcp, slidesmcp, calendarmcp, chatmcp, tasksmcp, people.googleapis.com.
 - Официальные Google Workspace MCP (remote, Streamable HTTP): google-gmail, google-drive и google-calendar постоянно настроены в `mcp-manager` профиля desktop с `toolLoading: on-demand` и только read-only scopes (gmail.readonly, drive.readonly, calendar.readonly). После удаления временного helper, перезагрузки mcp-manager и плагина google_integrations_status показывает все три сервера connected, а живые вызовы после перезагрузки успешны: Gmail list_labels/search_threads, Drive list_recent_files (2 файла), Calendar list_calendars (4 календаря). Подключение сделано конфигурацией профиля и OAuth-грантами; код npm 0.9.0 не менялся.
-- GitHub: mahmadali91/dsh-google-workspace, main — d4b7547 или новее; npm-версия 0.9.0 содержит тот же код.
+- GitHub: mahmadali91/dsh-google-workspace, main — 6c33bb4 или новее; npm-версия 0.9.0 содержит тот же код.
 
 ## Что важно знать про OAuth
 

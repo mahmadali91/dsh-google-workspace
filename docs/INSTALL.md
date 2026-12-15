@@ -62,13 +62,18 @@ uvx --from google-ads-mcp google-ads-mcp
 ```
 Для DSH — строка `@deepseek-ai/dsh-mcp-client` (stdio) с `toolLoading: on-demand`. Изменения — только через Propose & Confirm и после подтверждения пользователя.
 
-## 7. Официальные Workspace MCP (опционально)
+## 7. Официальные Workspace MCP (Gmail, Drive, Calendar)
 
-Только если нужен официальный MCP-путь (нативные инструменты dsh-google-workspace уже работают):
-- включите MCP API в Google Cloud (для каждого продукта, см. docs/MCP.md);
-- создайте OAuth-клиент AI-агента;
-- добавьте выбранные remote-серверы (`streamable-http`) через MCP-настройки DSH с `toolLoading: on-demand`.
-Не включайте все 9 сразу — начните с Gmail/Drive/Calendar.
+В текущем профиле DSH уже настроены и авторизованы remote MCP `google-gmail`, `google-drive` и `google-calendar`: Streamable HTTP, `toolLoading: on-demand`, только read-only scopes (`gmail.readonly`, `drive.readonly`, `calendar.readonly`). Конфигурация и живые проверки — в [MCP.md](MCP.md), OAuth-клиент и redirect URI — в [OAUTH.md](OAUTH.md).
+
+Чтобы повторить на другом профиле или аккаунте:
+1. Включите `gmailmcp.googleapis.com`, `drivemcp.googleapis.com` и `calendarmcp.googleapis.com` в Google Cloud (у остальных продуктов свои MCP API).
+2. Создайте OAuth-клиент типа **Web application** с пометкой «Use this client for an AI-powered agent» и сохраните скачанный JSON локально в `~/.dsh/google-workspace/workspace-mcp-client.json` с правами `0600` (в Git не коммитить). Этот файл — локальная копия для сверки; `mcp-manager` читает `clientId` из конфига и OAuth-данные из credentials (см. п. 4 и OAUTH.md).
+3. Зарегистрируйте redirect URI для каждого `credentialKey` (`mcp-client/google-gmail`, `mcp-client/google-drive`, `mcp-client/google-calendar`): `http://127.0.0.1:<порт-DSH-Web>/mcp/oauth/callback/<SHA-256(credentialKey)>`. В текущей установке порт — `50362`.
+4. Добавьте три сервера в `mcp-manager.servers` в `~/.dsh/profiles/desktop/cordis.patch.yml` (пример — в [MCP.md](MCP.md)), перезагрузите `mcp-manager` и пройдите OAuth-согласие для каждого сервера. `clientId` нужен в каждом oauth-блоке; для Google Web-клиента в текущем DSH требуется предзапись `mcp-oauth-client` в credentials — подробности в [OAUTH.md](OAUTH.md).
+5. Проверьте `google_integrations_status`: у всех трёх серверов должно быть `configured: true`, `status: connected`. Затем загрузите инструменты по требованию через `mcp__google-<server>__load_tools`.
+
+Не включайте все 9 MCP сразу. Docs, Sheets, Slides, Chat, Tasks и People не активированы: для них нужно отдельное OAuth-согласие на свои scopes и отдельные redirect URI. Нативные инструменты dsh-google-workspace и gwscli остаются основными.
 
 ## Проверка
 
@@ -76,4 +81,4 @@ uvx --from google-ads-mcp google-ads-mcp
 # после установки плагина
 google_integrations_status
 ```
-Ожидаемо: версия менеджера, установленный dsh-google-workspace, найденные CLI, 5 групп навыков и MCP-статусы.
+Ожидаемо: версия менеджера, установленный dsh-google-workspace, найденные CLI, 5 групп навыков и MCP-статусы. В текущей установке `mcpServers` содержит `google-gmail`, `google-drive` и `google-calendar` со статусом `connected`.
