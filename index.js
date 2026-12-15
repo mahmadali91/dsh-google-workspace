@@ -18,8 +18,8 @@ import { registerSkills, bundledSkillsDir } from './lib/skills.js';
 
 export const name = 'google-workspace';
 
-/** Нужен только реестр инструментов; credentials находится через ctx.get и потому необязателен. */
-export const inject = ['tools'];
+/** Нужны реестр инструментов и сервис скиллов; credentials находится через ctx.get и потому необязателен. */
+export const inject = ['tools', 'skills'];
 
 /**
  * schemastery ищется у запущенного harness (рядом с его bin), затем у самого плагина:
@@ -119,18 +119,11 @@ export function apply(ctx, config) {
     else console.warn(output);
   };
   let disposeSkills = () => {};
-  const installSkills = (scope) => {
-    try {
-      disposeSkills = registerSkills(scope?.skills ?? ctx.skills, bundledSkillsDir(), warn);
-      if (typeof scope?.effect === 'function') scope.effect(() => disposeSkills(), 'google-workspace.skills()');
-      else if (typeof ctx.effect === 'function') ctx.effect(() => disposeSkills(), 'google-workspace.skills()');
-    } catch (error) {
-      warn('Не удалось установить набор скиллов: ' + String(error?.message ?? error));
-    }
-  };
-  // Сервис skills может отсутствовать в урезанном профиле — тогда плагин просто без сценариев.
-  if (typeof ctx.inject === 'function') ctx.inject(['skills'], installSkills);
-  else if (ctx.skills !== undefined) installSkills(ctx);
+  try {
+    disposeSkills = registerSkills(ctx.skills, bundledSkillsDir(), warn);
+  } catch (error) {
+    warn('Не удалось установить набор скиллов: ' + String(error?.message ?? error));
+  }
 
   const teardown = () => {
     try {
