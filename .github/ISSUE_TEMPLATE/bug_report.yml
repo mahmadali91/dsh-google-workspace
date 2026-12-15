@@ -1,0 +1,69 @@
+name: Ошибка
+description: Что-то не работает — вход, API-запрос, инструмент
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за отчёт. **Не вставляйте сюда client_secret, refresh-токены и почту** —
+        для диагностики достаточно вывода `gws_auth action=status` (в нём нет секретов).
+  - type: input
+    id: dsh-version
+    attributes:
+      label: Версия DSH
+      description: Меню «О программе» или вывод `dsh --version`
+      placeholder: 0.2.2-rc.5
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: ОС и версия Node
+      placeholder: macOS 15.1, Node 24.22.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Где проблема
+      options:
+        - Вход gws_auth (OAuth, redirect, consent)
+        - Google Docs / Sheets
+        - Gmail
+        - Календарь / Задачи / Контакты
+        - Файлы Диска (загрузка / скачивание)
+        - Установка плагина в DSH
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Что вы сделали
+      description: Команды или фразы агенту, включая действие инструмента
+      placeholder: |
+        1. Установил плагин из GitHub
+        2. Заполнил clientId/clientSecret
+        3. gws_auth action=start → подтвердил
+        4. Попросил прочитать таблицу → ошибка
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидали и что получили
+      description: Полный текст ошибки из чата или консоли DSH
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Вывод gws_auth action=status
+      description: Обязательно уберите из вывода почту, если не хотите её публиковать
+      render: json
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Подтверждение
+      options:
+        - label: В отчёте нет client_secret, токенов и личных данных
+          required: true
