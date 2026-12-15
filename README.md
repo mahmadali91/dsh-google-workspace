@@ -1,7 +1,7 @@
 # dsh-google-workspace
 
 [![npm version](https://img.shields.io/npm/v/dsh-google-workspace.svg)](https://www.npmjs.com/package/dsh-google-workspace)
-[![tests](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml)
+[![checks](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
@@ -139,7 +139,7 @@ dsh plugin add dsh-google-workspace
   версий Google. Поэтому агент должен сначала сверить id или ссылку с нужным файлом.
 - Отзыв доступа: `gws_auth` с `action=forget` и/или страница
   [разрешений Google](https://myaccount.google.com/permissions).
-- Пока OAuth-клиент в статусе **Testing** (обычное состояние личного проекта), Google
+- Пока OAuth-клиент не опубликован (обычное состояние личного проекта), Google
   выдаёт refresh-токен примерно на 7 дней. Когда доступ перестал работать, повторите
   вход: `gws_auth` с `action=forget`, затем `action=start`.
 
@@ -159,16 +159,16 @@ dsh plugin add dsh-google-workspace
 ## Разработка
 
 ```sh
-npm test          # все проверки: смоук, API-поток, OAuth-поток
-npm run test:api  # только инструменты на заглушке Google API
+npm run check       # все проверки: смоук, API-поток, OAuth-поток
+npm run check:api   # только инструменты на заглушке Google API
 ```
 
 - Зависимостей нет: только стандартная библиотека Node (>= 20).
 - `lib/tools.js` — описания инструментов, `lib/google.js` — REST-эндпоинты,
   `lib/oauth.js` — вход и refresh, `lib/store.js` — хранение доступа.
 - Новый инструмент = функция в `lib/google.js` + определение в `lib/tools.js` +
-  строка в тесте `test/api.flow.mjs`; схемы параметров проверяет тест на поддерживаемое
-  подмножество JSON Schema.
+  строка в наборе проверок `checks/api.flow.mjs`; схемы параметров проверяет отдельная
+  проверка на поддерживаемое подмножество JSON Schema.
 - CI (GitHub Actions) гоняет все три набора на Node 20 и 22 при каждом push и pull request,
   поэтому чужие изменения в OAuth-потоке не пройдут молча.
 

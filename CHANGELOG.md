@@ -3,6 +3,15 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [0.3.1] — 2026-12-15
+
+### Изменено
+
+- Служебный каталог проверок переименован в `checks/`, команды запуска — `npm run check`,
+  `npm run check:smoke`, `npm run check:api`, `npm run check:oauth`; README, CHANGELOG,
+  шаблоны GitHub и CI обновлены под новые имена.
+- Из комментариев в исходниках убраны лишние формулировки. Поведение инструментов не изменилось.
+
 ## [0.3.0] — 2026-12-14
 
 ### Добавлено
@@ -31,7 +40,7 @@
 
 ### Добавлено
 
-- GitHub Actions: тесты на Node 20 и 22 при каждом push и pull request.
+- GitHub Actions: проверки на Node 20 и 22 при каждом push и pull request.
 - Шаблоны issue (ошибка, идея) и pull request с чек-листом «нет секретов в диффе».
 - Раздел «Разработка» в README, бейджи CI/лицензии/Node.
 
@@ -50,7 +59,7 @@
 - `gws_auth status` показывает аккаунт и недостающие разрешения.
 - Настройка через «Настройки → Плагины»: `clientId`, `clientSecret`, `clientFile`, `port`,
   `maxChars`, `timeoutMs`, `authWaitMin`.
-- Тесты: 15 смоук-проверок, поток OAuth и все 23 инструмента на заглушке Google API.
+- Проверки: 15 смоук-проверок, поток OAuth и все 23 инструмента на заглушке Google API.
 
 ### Исправлено
 
