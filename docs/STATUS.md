@@ -4,27 +4,29 @@
 
 ## Работает и проверено
 
-- Плагин 0.9.0 установлен в профиль DSH локальной ссылкой: 69 инструментов и 24 навыка (19 сценариев/ролей + 5 router-скиллов), 3 инструмента менеджера.
+- npm: dsh-google-workspace@0.9.0 опубликован (registry latest 0.9.0) и установлен в профиль DSH из registry как пакет (не локальная ссылка): 69 инструментов и 24 навыка (19 сценариев/ролей + 5 router-скиллов), 3 инструмента менеджера.
 - Google Integration Manager: google_integrations_status, google_integrations_registry, google_integrations_skill. Ленивая загрузка официального gcloud SKILL.md проверена через инструмент.
 - Реестр: 38 официальных навыков (Google Cloud 17, Firebase 15, Ads API 3, Analytics 2, gwscli 1) с закреплёнными коммитами, лицензиями и THIRD_PARTY_NOTICES.
-- Безопасность: readOnly, confirmMutations (DSH tools/pre-execute, по умолчанию включено), auditLog JSONL; проверки классификации и deny/ask/allow; запись в audit.log работает.
+- Безопасность: readOnly, confirmMutations (DSH tools/pre-execute, по умолчанию включено), auditLog JSONL; MCP-инструменты Google классифицируются fail-closed (неизвестное имя требует подтверждения); проверки deny/ask/allow; запись в audit.log работает.
 - Профили аккаунтов: поле profile (default/work) даёт отдельные записи dsh-google-workspace/<profile> и отдельный файл гранта; покрыто проверками.
 - Полный набор проверок: smoke (18), api flow, expanded flow (69 инструментов), ecosystem flow (38 официальных навыков + безопасность + профили), oauth flow — проходят.
-- CLI установлены: gwscli 1.0.21.1044502611, gcloud 596.0.0, firebase-tools 15.40.0, analytics-mcp, google-ads-mcp; доступны через ~/.local/bin.
-- MCP: Firebase MCP и Google Analytics MCP подключены строками cordis.patch.yml с toolLoading: on-demand; оба сервера видны DSH.
-- GitHub: mahmadali91/dsh-google-workspace, main — коммит с 0.9.0.
+- CLI установлены: gwscli 1.0.21.1044502611, gcloud 596.0.0, firebase-tools 15.40.0, analytics-mcp, google-ads-mcp; найдены Google Integration Manager (все true).
+- Firebase CLI: вход выполнен (mahmadali91@gmail.com). Firebase MCP (stdio, on-demand) живой: firebase_list_projects успешно ответил, в текущем аккаунте 0 Firebase-проектов.
+- gcloud: gcloud auth login выполнен (mahmadali91@gmail.com); gcloud projects list успешно вернул проекты (5 шт.).
+- Google Analytics MCP (stdio, on-demand): живой read-only вызов get_account_summaries успешно вернул 4 account summary (включая GA4-свойства). ADC создан локально из уже выданного нативному плагину гранта с analytics.readonly; файл 0600.
+- gwscli: настроен на наш Desktop OAuth-клиент (gwscli auth setup). Осталось выполнить интерактивный gwscli auth login --bundle=readonly — сейчас No logged in user found.
+- GitHub: mahmadali91/dsh-google-workspace, main — d18e2e0 (или новее); npm-версия 0.9.0 содержит тот же код.
 
-## Ожидает действий пользователя
+## Что важно знать про OAuth
 
-- npm publish 0.9.0: EOTP (нужно подтверждение 2FA). В npm пока 0.7.4.
-- Firebase: firebase login (firebase_list_projects отвечает: not logged into Firebase CLI).
-- Google Analytics MCP: ADC отсутствует (get_account_summaries: default credentials were not found). Нужен gcloud auth application-default login --scopes=...analytics.readonly,cloud-platform.
-- gcloud: gcloud auth login; gwscli: gwscli auth setup + gwscli auth login --bundle=readonly (сейчас No logged in user found).
-- Google Ads MCP: нужны developer token, доступ к Ads-аккаунту, ADC/adwords; строка MCP не активирована без них (пресет и docs/MCP.md готовы).
-- Workspace MCP: нужны включённые *mcp.googleapis.com и OAuth-клиент AI-агента; нативный Workspace остаётся основным, MCP-пресеты описаны.
+- gcloud auth login и firebase login прошли успешно.
+- Команда gcloud auth application-default login без --client-id-file использует стандартный OAuth-клиент gcloud; для scope analytics.readonly Google блокирует такой запрос («Приложение заблокировано»; в логе gcloud: scopes will be blocked soon for the default client ID). Решение: передать --client-id-file=<ваш Desktop OAuth client.json>. В текущей установке ADC уже создан из нативного гранта с analytics.readonly, поэтому повторный вход для Analytics MCP не требуется.
 
-## Не сделано
+## Осталось / ограничения
 
-- Реальная одновременная работа двух аккаунтов (логика профилей готова и проверена unit-проверками, живого второго аккаунта нет).
+- gwscli: gwscli auth login --bundle=readonly (интерактивный браузерный вход; настройка OAuth-клиента уже выполнена).
+- Google Ads MCP: установлен, официальные навыки в реестре; строка MCP не активирована без developer token, доступа к Ads-аккаунту и ADC со scope adwords. Нужны GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_CLOUD_PROJECT, при необходимости GOOGLE_ADS_LOGIN_CUSTOMER_ID.
+- Workspace MCP (опционально): нужны включённые *mcp.googleapis.com и OAuth-клиент AI-агента; нативный Workspace остаётся основным, MCP-пресеты описаны в docs/MCP.md.
+- Реальная одновременная работа двух аккаунтов не проверялась (логика профилей готова и покрыта unit-проверками; второго аккаунта нет).
 - Community-репозиторий Ads-навыков не вендорен.
 - data-cloud-plugins (индекс) не вендорен целиком; BigQuery/Cloud SQL/AlloyDB/Spanner/Storage покрыты google-skills, Firestore — Firebase.

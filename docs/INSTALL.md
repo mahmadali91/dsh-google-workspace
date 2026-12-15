@@ -28,7 +28,8 @@ gwscli skills install --dir ~/.agents/skills --overwrite   # после обно
 Официальная установка: https://cloud.google.com/sdk/docs/install. После установки:
 ```sh
 gcloud auth login
-gcloud auth application-default login
+# для Analytics/Ads MCP — свой Desktop OAuth-клиент, иначе Google блокирует analytics.readonly для default client ID
+gcloud auth application-default login --client-id-file=<путь к client.json> --scopes=https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform
 gcloud config set project <PROJECT_ID>
 ```
 Для Analytics/Ads MCP ADC должен включать нужные scope (см. docs/OAUTH.md).

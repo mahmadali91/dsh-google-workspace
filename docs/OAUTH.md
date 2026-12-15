@@ -20,8 +20,11 @@
 
 ```sh
 gcloud auth application-default login \
+  --client-id-file=<путь к Desktop OAuth client.json своего проекта> \
   --scopes=https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform
 ```
+**Важно:** без `--client-id-file` gcloud использует стандартный OAuth-клиент Google Cloud SDK; для `analytics.readonly` Google блокирует такой запрос экраном «Приложение заблокировано» (в логе gcloud: `scopes will be blocked soon for the default client ID`). Используйте собственный Desktop OAuth-клиент. В текущей установке ADC уже создан локально из нативного гранта dsh-google-workspace с `analytics.readonly` (файл 0600), поэтому повторный OAuth для Analytics MCP не нужен.
+
 Для Ads замените scope на `https://www.googleapis.com/auth/adwords`, добавьте `cloud-platform`; учтите `GOOGLE_CLOUD_PROJECT` и `GOOGLE_ADS_DEVELOPER_TOKEN`.
 
 ## Workspace MCP
