@@ -14,7 +14,7 @@
 - Firebase CLI: вход выполнен (mahmadali91@gmail.com). Firebase MCP (stdio, on-demand) живой: firebase_list_projects успешно ответил, в текущем аккаунте 0 Firebase-проектов.
 - gcloud: gcloud auth login выполнен (mahmadali91@gmail.com); gcloud projects list успешно вернул проекты (5 шт.).
 - Google Analytics MCP (stdio, on-demand): живой read-only вызов get_account_summaries успешно вернул 4 account summary (включая GA4-свойства). ADC создан локально из уже выданного нативному плагину гранта с analytics.readonly; файл 0600.
-- gwscli: настроен на наш Desktop OAuth-клиент (gwscli auth setup). Осталось выполнить интерактивный gwscli auth login --bundle=readonly — сейчас No logged in user found.
+- gwscli: вход выполнен (gwscli auth login --bundle=readonly, 17 read-only scopes). Живая read-only команда gwscli drive list_recent_files --pageSize 1 успешно вернула 1 файл. Для gwscli в проекте personal-mode-app (909260855324) включены официальные API: drivemcp, gmailmcp, docsmcp, sheetsmcp, slidesmcp, calendarmcp, chatmcp, tasksmcp, people.googleapis.com.
 - GitHub: mahmadali91/dsh-google-workspace, main — d18e2e0 (или новее); npm-версия 0.9.0 содержит тот же код.
 
 ## Что важно знать про OAuth
@@ -24,9 +24,8 @@
 
 ## Осталось / ограничения
 
-- gwscli: gwscli auth login --bundle=readonly (интерактивный браузерный вход; настройка OAuth-клиента уже выполнена).
 - Google Ads MCP: установлен, официальные навыки в реестре; строка MCP не активирована без developer token, доступа к Ads-аккаунту и ADC со scope adwords. Нужны GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_CLOUD_PROJECT, при необходимости GOOGLE_ADS_LOGIN_CUSTOMER_ID.
-- Workspace MCP (опционально): нужны включённые *mcp.googleapis.com и OAuth-клиент AI-агента; нативный Workspace остаётся основным, MCP-пресеты описаны в docs/MCP.md.
+- Workspace MCP (опционально): API *mcp.googleapis.com уже включены для gwscli; отдельные remote MCP-строки в DSH не активированы (для них нужен OAuth-клиент AI-агента). Нативный Workspace и gwscli остаются основными; пресеты описаны в docs/MCP.md.
 - Реальная одновременная работа двух аккаунтов не проверялась (логика профилей готова и покрыта unit-проверками; второго аккаунта нет).
 - Community-репозиторий Ads-навыков не вендорен.
 - data-cloud-plugins (индекс) не вендорен целиком; BigQuery/Cloud SQL/AlloyDB/Spanner/Storage покрыты google-skills, Firestore — Firebase.
