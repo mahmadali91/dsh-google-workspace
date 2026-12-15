@@ -1,6 +1,6 @@
 {
   "name": "dsh-google-workspace",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Google Workspace tools for DeepSeek Harness (66 tools + 19 scenario skills): Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Chat, Meet, Google Analytics 4 reports and Search Console data. Own OAuth flow inside the plugin, no MCP server or cloud middleman.",
   "type": "module",
   "main": "index.js",
