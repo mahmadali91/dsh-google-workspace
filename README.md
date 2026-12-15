@@ -235,7 +235,7 @@ npm run check:oauth      # ссылка → редирект → обмен → 
   `lib/google.js` — авторизованный REST-клиент с повторами при 429/5xx; `lib/oauth.js` — вход и refresh;
   `lib/store.js` — хранение доступа; `lib/text.js` — разбор документов Docs; `lib/gmail.js` — разбор писем и вложений.
 - `lib/services/*.js` — определения инструментов по сервисам: gmail, calendar, tasks, drive, sheets, docs, slides, forms, chat, meet, contacts, analytics; `lib/tools.js` собирает их вместе и регистрирует `gws_auth`.
-- `lib/skills.js` и `skills/<имя>/SKILL.md` — сценарии и роли; они регистрируются в сервисе `skills` хоста через `ctx.inject(['skills'], …)`, как у других DSH-плагинов с навыками.
+- `lib/skills.js` и `skills/<имя>/SKILL.md` — сценарии и роли; они регистрируются в сервисе `skills` хоста напрямую (`ctx.skills.register`), а плагин объявляет `inject = ['tools', 'skills']` — так же, как `dsh-remotion` и другие DSH-плагины с навыками.
 - Новый инструмент = метод в соответствующем `lib/services/<сервис>.js` (+ адрес в `lib/google.js`, если нужен новый запрос) + строка в наборе проверок `checks/expanded.flow.mjs`; схемы параметров проверяет отдельная проверка на поддерживаемое подмножество JSON Schema.
 - CI (GitHub Actions) гоняет все четыре набора на Node 20 и 22 при каждом push и pull request.
 
