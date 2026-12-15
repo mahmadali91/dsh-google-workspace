@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { apply } from '../index.js';
 import { classifyGoogleTool, isGoogleTool, sanitizeArgs } from '../lib/safety.js';
 import { PACKAGE, SOURCES, SKILL_GROUPS, MCP_PRESETS } from '../lib/integrations.manifest.js';
+import { resolveConfig } from '../lib/config.js';
+import { recordKey, grantFile } from '../lib/store.js';
 
 assert.equal(PACKAGE.name, 'dsh-google-workspace');
 for (const source of SOURCES) if (source.id !== 'gwscli-packaged') assert.match(String(source.commit), /^[0-9a-f]{40}$/);
@@ -57,6 +59,19 @@ const ask = await listeners2.get('tools/pre-execute')({ name: 'gmail_send', argu
 assert.equal(ask.kind, 'ask');
 assert.match(ask.reason, /gmail_send/);
 
+const cfgDefault = resolveConfig({ tokenFile: '/tmp/grant.json' });
+const cfgWork = resolveConfig({ tokenFile: '/tmp/grant.json', profile: 'work', readOnly: true, confirmMutations: false });
+assert.equal(cfgDefault.profile, 'default');
+assert.equal(cfgWork.profile, 'work');
+assert.equal(cfgDefault.readOnly, false);
+assert.equal(cfgDefault.confirmMutations, true);
+assert.equal(cfgWork.readOnly, true);
+assert.equal(cfgWork.confirmMutations, false);
+assert.equal(recordKey(cfgDefault), 'dsh-google-workspace/default');
+assert.equal(recordKey(cfgWork), 'dsh-google-workspace/work');
+assert.equal(grantFile(cfgDefault), '/tmp/grant.json');
+assert.equal(grantFile(cfgWork), '/tmp/grant.work.json');
+assert.equal(resolveConfig({ profile: 'плохой профиль!' }).profile, 'default');
 const capturedTools = new Map();
 const ctx3 = { tools: { register: (def) => (capturedTools.set(def.name, def), () => {}) }, skills: { register: () => () => {} }, on: () => () => {}, effect: () => {} };
 apply(ctx3, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });

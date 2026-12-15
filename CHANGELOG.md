@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0] — 2026-12-16
+
+### Google Ecosystem полностью внутри dsh-google-workspace
+
+- Отдельный dsh-google-integrations не используется: его возможности перенесены в этот плагин.
+- Google Integration Manager: `google_integrations_status`, `google_integrations_registry`, `google_integrations_skill` (ленивое чтение официальных инструкций).
+- Реестр 38 официальных навыков: Google Cloud 17, Firebase 15, Google Ads API 3, Google Analytics 2, gwscli 1; 5 router-скиллов (всего 24 навыка в каталоге DSH).
+- MCP-строки бандла: Firebase MCP и Google Analytics MCP (stdio, `toolLoading: on-demand`); пресеты Ads MCP и Workspace MCP описаны.
+- Безопасность: `readOnly`, `confirmMutations` (DSH approvals, по умолчанию включено), журнал `auditLog` JSONL; классификация Workspace и MCP-инструментов Google.
+- Профили Google-аккаунтов: поле `profile` и отдельные credential-записи/файлы грантов.
+- Документация Google Ecosystem в docs/ и THIRD_PARTY_NOTICES.md; проверки smoke/api/expanded/ecosystem/oauth.
+
 ## [0.8.0] — 2026-12-16
 
 ### Добавлено
