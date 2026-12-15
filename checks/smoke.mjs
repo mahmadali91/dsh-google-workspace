@@ -370,8 +370,8 @@ check('apply регистрирует скиллы через сервис skill
   const skillsRegistered = [];
   const ctx = {
     tools: { register: (definition) => (toolsRegistered.push(definition), () => {}) },
+    skills: { register: (definition) => (skillsRegistered.push(definition), () => {}) },
     effect: () => {},
-    inject: (deps, callback) => callback({ skills: { register: (definition) => (skillsRegistered.push(definition), () => {}) }, effect: () => {} }),
   };
   apply(ctx, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
   assert.equal(toolsRegistered.length, 66);
