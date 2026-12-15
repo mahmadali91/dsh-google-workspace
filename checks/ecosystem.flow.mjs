@@ -14,8 +14,8 @@ assert.equal(Object.values(SKILL_GROUPS).reduce((n, list) => n + list.length, 0)
 assert.ok(MCP_PRESETS.firebase && MCP_PRESETS.analytics && MCP_PRESETS.ads && MCP_PRESETS.workspace);
 assert.equal(isGoogleTool('gmail_send'), true);
 assert.equal(isGoogleTool('gmail_send_other'), false);
-for (const name of ['gmail_search', 'gmail_read', 'gdoc_read', 'gdrive_list', 'gsheet_read', 'tasks_list', 'google_integrations_status', 'gws_auth', 'mcp__google-analytics__run_report']) assert.equal(classifyGoogleTool(name, {}).mutating, false, name);
-for (const name of ['gmail_send', 'gmail_reply', 'gmail_forward', 'drive_upload', 'drive_download', 'gdrive_trash', 'gdrive_share', 'gdoc_append', 'gsheet_write', 'gslides_add_slide', 'calendar_create_event', 'contacts_save', 'tasks_delete', 'mcp__google-ads__create_campaign', 'mcp__google-firebase__firebase_deploy']) { if (name !== 'drive_download') assert.equal(classifyGoogleTool(name, {}).mutating, true, name); }
+for (const name of ['gmail_search', 'gmail_read', 'gdoc_read', 'gdrive_list', 'gsheet_read', 'tasks_list', 'google_integrations_status', 'gws_auth', 'mcp__google-analytics__run_report', 'mcp__google-analytics__get_account_summaries', 'mcp__google-firebase__firebase_list_projects', 'mcp__google-firebase__developerknowledge_search_documents']) assert.equal(classifyGoogleTool(name, {}).mutating, false, name);
+for (const name of ['gmail_send', 'gmail_reply', 'gmail_forward', 'drive_upload', 'drive_download', 'gdrive_trash', 'gdrive_share', 'gdoc_append', 'gsheet_write', 'gslides_add_slide', 'calendar_create_event', 'contacts_save', 'tasks_delete', 'mcp__google-ads__create_campaign', 'mcp__google-ads__confirm_campaign_change', 'mcp__google-ads__execute_mutation', 'mcp__google-firebase__firebase_deploy', 'mcp__google-firebase__firebase_update_environment']) { if (name !== 'drive_download') assert.equal(classifyGoogleTool(name, {}).mutating, true, name); }
 assert.equal(classifyGoogleTool('drive_download', {}).mutating, false);
 assert.equal(classifyGoogleTool('gmail_labels', { action: 'list' }).mutating, false);
 assert.equal(classifyGoogleTool('gmail_labels', { action: 'delete' }).mutating, true);
