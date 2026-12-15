@@ -107,7 +107,7 @@ check('range: строка передаётся как есть, пустая �
   assert.throws(() => toRange(undefined, undefined), /range/);
 });
 
-check('apply регистрирует шестьдесят шесть инструментов', async () => {
+check('apply регистрирует шестьдесят девять инструментов', async () => {
   const registered = [];
   const ctx = {
     tools: { register: (definition) => (registered.push(definition), () => {}) },
@@ -161,6 +161,9 @@ check('apply регистрирует шестьдесят шесть инстр
       "gmail_thread",
       "gmeet_create_space",
       "gmeet_records",
+      "google_integrations_registry",
+      "google_integrations_skill",
+      "google_integrations_status",
       "gsc_query",
       "gsc_sites",
       "gsheet_append",
@@ -358,8 +361,8 @@ check('markdown-чтение сохраняет заголовки, списки
 check('набор сценариев и ролей читается без ошибок', () => {
   const pack = readSkillPack();
   assert.equal(pack.problems.length, 0);
-  assert.equal(pack.skills.length, 19);
-  assert.equal(SKILL_NAMES.length, 19);
+  assert.equal(pack.skills.length, 24);
+  assert.equal(SKILL_NAMES.length, 24);
   assert.ok(SKILL_NAMES.includes('gws-mail-triage'));
   assert.ok(SKILL_NAMES.includes('gws-persona-executive-assistant'));
   assert.equal(parseSkillText('---\nname: "demo"\ndescription: "Описание"\n---\n\nТело').description, 'Описание');
@@ -374,8 +377,8 @@ check('apply регистрирует скиллы через сервис skill
     effect: () => {},
   };
   apply(ctx, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
-  assert.equal(toolsRegistered.length, 66);
-  assert.equal(skillsRegistered.length, 19);
+  assert.equal(toolsRegistered.length, 69);
+  assert.equal(skillsRegistered.length, 24);
   for (const skill of skillsRegistered) {
     assert.match(skill.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.ok(skill.description.length > 10);

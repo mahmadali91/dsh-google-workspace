@@ -14,6 +14,10 @@ import { createStore } from './lib/store.js';
 import { createOAuth } from './lib/oauth.js';
 import { createGoogle } from './lib/google.js';
 import { buildTools } from './lib/tools.js';
+import { buildEcosystemTools } from './lib/integrations.js';
+import { classifyGoogleTool, sanitizeArgs } from './lib/safety.js';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { registerSkills, bundledSkillsDir } from './lib/skills.js';
 
 export const name = 'google-workspace';
@@ -81,6 +85,9 @@ export const Config = supportsVolatile(Schema)
       clientFile: textField('Путь к JSON-ключу OAuth-клиента вместо пары clientId/clientSecret').volatile(),
       tokenFile: textField('Файл для хранения доступа, если сервис credentials недоступен').volatile(),
       profile: textField('Профиль Google-аккаунта (default или имя профиля, например work)').volatile(),
+      readOnly: Schema.boolean().description('Read-only: запретить изменяющие Google-инструменты (отправка, удаление, создание, изменение, выдача прав).').default(false).volatile(),
+      confirmMutations: Schema.boolean().description('Подтверждать через DSH изменяющие Google-инструменты (по умолчанию включено).').default(true).volatile(),
+      auditLog: textField('Путь к журналу действий Google (JSONL)').volatile(),
       port: Schema.number()
         .description('Начальный loopback-порт для входа (по умолчанию 53682)')
         .default(53682)
@@ -113,6 +120,33 @@ export function apply(ctx, config) {
   const disposers = buildTools({ cfg, oauth, google }).map((definition) =>
     ctx.tools.register(definition),
   );
+  for (const definition of buildEcosystemTools({ ctx, cfg })) disposers.push(ctx.tools.register(definition));
+
+  // Google Ecosystem approval/read-only gate and JSONL audit log.
+  const cleanups = [];
+  const auditAppend = (entry) => {
+    try { mkdirSync(dirname(cfg.auditLog), { recursive: true }); appendFileSync(cfg.auditLog, JSON.stringify(entry) + '\n'); } catch { /* журнал не должен ломать инструмент */ }
+  };
+  try {
+    if (typeof ctx.on === 'function') {
+      const offPre = ctx.on('tools/pre-execute', async (exec, next) => {
+        let decision;
+        try { decision = classifyGoogleTool(exec.name, exec.arguments); } catch { decision = { google: false, mutating: false }; }
+        if (!decision.google || !decision.mutating) return next();
+        if (cfg.readOnly) return { kind: 'deny', reason: 'Google Workspace: включён read-only режим. Изменяющие Google-операции запрещены; отключите readOnly в настройках плагина, чтобы разрешить их с подтверждением.' };
+        if (cfg.confirmMutations) return { kind: 'ask', reason: 'Подтвердите изменение Google: ' + exec.name + '. Проверьте параметры операции; отмена оставит данные без изменений.', displayReason: { en: 'Confirm Google change: ' + exec.name, ru: 'Подтвердите изменение Google: ' + exec.name } };
+        return next();
+      });
+      if (typeof offPre === 'function') cleanups.push(offPre);
+      const offResult = ctx.on('tools/result', (exec, result) => {
+        let decision;
+        try { decision = classifyGoogleTool(exec.name, exec.arguments); } catch { return; }
+        if (!decision.google) return;
+        auditAppend({ ts: new Date().toISOString(), tool: exec.name, mutating: decision.mutating, args: sanitizeArgs(exec.arguments), isError: Boolean(result?.isError) });
+      });
+      if (typeof offResult === 'function') cleanups.push(offResult);
+    }
+  } catch (error) { /* warn ещё не объявлен; сообщим после */ }
 
   const warn = (message) => {
     const output = '[dsh-google-workspace] ' + message;
@@ -127,6 +161,7 @@ export function apply(ctx, config) {
   }
 
   const teardown = () => {
+    for (const off of cleanups.splice(0).reverse()) { try { off(); } catch { /* ignore */ } }
     try {
       disposeSkills();
     } catch {

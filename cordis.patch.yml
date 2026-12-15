@@ -29,3 +29,24 @@
     - id: google-workspace
       name: 'dsh-google-workspace'
       config: {}
+    # Google Ecosystem MCP: инструменты загружаются по требованию.
+    # command можно заменить на `firebase` / `uvx` (args: [--from, analytics-mcp, analytics-mcp]), если они в PATH.
+    - id: mcp-google-firebase
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: google-firebase
+        transport: stdio
+        command: /Users/ali/.local/bin/firebase
+        args: ['mcp']
+        toolLoading: on-demand
+        failOnStartupError: false
+    - id: mcp-google-analytics
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: google-analytics
+        transport: stdio
+        command: /Users/ali/Downloads/FL1/.google-tools/bin/analytics-mcp
+        args: []
+        toolLoading: on-demand
+        failOnStartupError: false
+    # Google Ads MCP включается после настройки developer token/ADC: см. docs/MCP.md

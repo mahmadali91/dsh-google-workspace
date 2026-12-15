@@ -332,7 +332,7 @@ globalThis.fetch = async (url, init = {}) => {
   // ---------- People ----------
   if (target.startsWith('https://people.googleapis.com/v1')) {
     if (path === '/v1/people:searchContacts') return json({ results: [{ person: { resourceName: 'people/c1', names: [{ displayName: 'Анна Петрова' }], emailAddresses: [{ value: 'anna@example.com' }], phoneNumbers: [{ value: '+7 900 000-00-00' }] } }] });
-    if (path === '/v1/me/connections') return json({ connections: [{ resourceName: 'people/c1', etag: 'etag1', names: [{ displayName: 'Анна Петрова', givenName: 'Анна', familyName: 'Петрова' }], emailAddresses: [{ value: 'anna@example.com' }], phoneNumbers: [{ value: '+7 900 000-00-00' }], organizations: [{ name: 'ООО Ромашка' }] }], totalPeople: 1, nextPageToken: 'pg2' });
+    if (path === '/v1/people/me/connections') return json({ connections: [{ resourceName: 'people/c1', etag: 'etag1', names: [{ displayName: 'Анна Петрова', givenName: 'Анна', familyName: 'Петрова' }], emailAddresses: [{ value: 'anna@example.com' }], phoneNumbers: [{ value: '+7 900 000-00-00' }], organizations: [{ name: 'ООО Ромашка' }] }], totalPeople: 1, nextPageToken: 'pg2' });
     if (path === '/v1/people:createContact') return json({ resourceName: 'people/new1', names: body.names ?? [], emailAddresses: body.emailAddresses ?? [], phoneNumbers: body.phoneNumbers ?? [], organizations: body.organizations ?? [] });
     if (path === '/v1/people/c1' && method === 'GET') return json({ resourceName: 'people/c1', etag: 'etag1', names: [{ givenName: 'Анна', familyName: 'Петрова' }], emailAddresses: [{ value: 'anna@example.com' }] });
     if (path === '/v1/people/c1:updateContact' && method === 'PATCH') return json({ resourceName: 'people/c1', ...body });
@@ -666,7 +666,7 @@ const contacts = await run('contacts_list', { limit: 10 });
 assert.equal(contacts.count, 1);
 assert.equal(contacts.contacts[0].organization, 'ООО Ромашка');
 assert.equal(contacts.nextPageToken, 'pg2');
-assert.equal(new URL(captured.filter((call) => call.path === '/v1/me/connections').pop().url).searchParams.get('personFields'), 'names,emailAddresses,phoneNumbers,organizations');
+assert.equal(new URL(captured.filter((call) => call.path === '/v1/people/me/connections').pop().url).searchParams.get('personFields'), 'names,emailAddresses,phoneNumbers,organizations');
 const createdContact = await run('contacts_save', { givenName: 'Пётр', familyName: 'Иванов', email: 'petr@example.com', phone: '+7 999 000-00-00' });
 assert.equal(createdContact.created, true);
 assert.equal(createdContact.contact.resourceName, 'people/new1');
@@ -694,9 +694,9 @@ assert.equal(JSON.parse(captured.filter((call) => call.url.includes('/searchAnal
 
 // ===== Скиллы =====
 const pack = readSkillPack();
-assert.equal(pack.skills.length, 19);
+assert.equal(pack.skills.length, 24);
 assert.equal(pack.problems.length, 0);
-assert.equal(SKILL_NAMES.length, 19);
+assert.equal(SKILL_NAMES.length, 24);
 assert.ok(SKILL_NAMES.includes('gws-mail-triage'));
 assert.ok(SKILL_NAMES.includes('gws-persona-executive-assistant'));
 assert.equal(parseSkillText('---\nname: "demo"\ndescription: "Описание"\n---\n\nТело').description, 'Описание');
@@ -772,5 +772,5 @@ for (const [name, value] of renderCases) {
   assert.equal(rendered[0].type, 'text', name);
   assert.equal(typeof rendered[0].text, 'string', name);
 }
-console.log('ok   expanded flow: ' + registered.size + ' инструментов, новые Gmail/Календарь/Задачи/Диск/Sheets/Docs/Slides/Forms/Chat/Meet/Контакты, 19 скиллов');
+console.log('ok   expanded flow: ' + registered.size + ' инструментов, новые Gmail/Календарь/Задачи/Диск/Sheets/Docs/Slides/Forms/Chat/Meet/Контакты, 24 скилла');
 process.exit(0);

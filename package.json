@@ -1,7 +1,7 @@
 {
   "name": "dsh-google-workspace",
-  "version": "0.8.0",
-  "description": "Google Workspace tools for DeepSeek Harness (66 tools + 19 scenario skills): Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Chat, Meet, Google Analytics 4 reports and Search Console data. Own OAuth flow inside the plugin, no MCP server or cloud middleman.",
+  "version": "0.9.0",
+  "description": "Google Ecosystem for DeepSeek Harness (69 tools + 24 skills): Workspace (Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Chat, Meet), GA4, Search Console, Google Integration Manager, 38 official Google Agent Skills (Cloud, Firebase, Ads, Analytics, gwscli), MCP presets (Firebase, Analytics, Ads, Workspace) and safety gates.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -15,6 +15,9 @@
     "index.js",
     "lib",
     "skills",
+    "docs",
+    "licenses",
+    "THIRD_PARTY_NOTICES.md",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -51,7 +54,13 @@
     "oauth",
     "google-analytics",
     "google-search-console",
-    "ga4"
+    "ga4",
+    "google-cloud",
+    "firebase",
+    "google-ads",
+    "agent-skills",
+    "mcp",
+    "gwscli"
   ],
   "repository": {
     "type": "git",
@@ -63,10 +72,11 @@
   },
   "author": "mahmadali91",
   "scripts": {
-    "check": "node checks/smoke.mjs && node checks/api.flow.mjs && node checks/expanded.flow.mjs && node checks/oauth.flow.mjs",
+    "check": "node checks/smoke.mjs && node checks/api.flow.mjs && node checks/expanded.flow.mjs && node checks/ecosystem.flow.mjs && node checks/oauth.flow.mjs",
     "check:smoke": "node checks/smoke.mjs",
     "check:api": "node checks/api.flow.mjs",
     "check:expanded": "node checks/expanded.flow.mjs",
-    "check:oauth": "node checks/oauth.flow.mjs"
+    "check:oauth": "node checks/oauth.flow.mjs",
+    "check:ecosystem": "node checks/ecosystem.flow.mjs"
   }
 }

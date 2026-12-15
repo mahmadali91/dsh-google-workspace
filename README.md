@@ -5,9 +5,20 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
-Google Workspace для DeepSeek Harness: **66 инструментов и 19 скиллов-сценариев** — Документы, Таблицы, Презентации, Диск, Gmail, Календарь, Задачи, Контакты, Формы, Google Chat, Google Meet, отчёты Google Analytics 4 и данные Google Search Console — из обычного диалога с агентом.
+Google Ecosystem для DeepSeek Harness в одном плагине: **69 инструментов и 24 навыка** — Google Workspace (Документы, Таблицы, Презентации, Диск, Gmail, Календарь, Задачи, Контакты, Формы, Google Chat, Google Meet), отчёты Google Analytics 4, данные Google Search Console и **Google Integration Manager**. Встроенный реестр содержит 38 официальных Google Agent Skills (Google Cloud, Firebase, Google Ads API, Google Analytics, gwscli), пресеты MCP-серверов (Firebase, Google Analytics, Google Ads, официальные Workspace MCP) и защиту read-only/подтверждения/аудит. Навыки и MCP-инструменты загружаются по требованию.
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы, отвечает на письма, планирует встречи и собирает отчёты. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
+
+## Google Ecosystem (0.9.0)
+
+Всё находится в этом плагине, отдельный плагин не нужен.
+
+- **Менеджер:** `google_integrations_status` (CLI, навыки, MCP, безопасность), `google_integrations_registry` (источники и пресеты), `google_integrations_skill` (ленивая загрузка официального SKILL.md).
+- **Официальные навыки:** 38 в 5 router-группах (`google-cloud` 17, `google-firebase` 15, `google-ads` 3, `google-analytics` 2, `google-workspace-cli` 1). Всего в каталоге DSH 24 навыка: 19 сценариев/ролей + 5 router-навыков.
+- **MCP:** Firebase MCP и Google Analytics MCP подключаются строками бандла с `toolLoading: on-demand`; Google Ads MCP установлен, включается после получения developer token/ADC; официальные Workspace MCP описаны как опциональные (нативный Workspace остаётся основным).
+- **Безопасность:** `readOnly`, `confirmMutations` (DSH approval через `tools/pre-execute`, по умолчанию включено), журнал JSONL `auditLog`. Подтверждение требуется для отправки писем, удаления, выдачи прав, изменения файлов/календаря/задач и MCP-инструментов Google с изменяющими действиями.
+- **Профили аккаунтов:** поле `profile` (по умолчанию `default`) — отдельные записи credentials `dsh-google-workspace/<profile>` и отдельный файл гранта.
+- **CLI:** `gwscli`, `gcloud`, `firebase-tools`, `analytics-mcp`, `google-ads-mcp` устанавливаются отдельно; см. [docs/INSTALL.md](docs/INSTALL.md), [docs/OAUTH.md](docs/OAUTH.md), [docs/MCP.md](docs/MCP.md), [docs/STATUS.md](docs/STATUS.md).
 
 ## Установка
 
@@ -226,7 +237,8 @@ Google Chat API и Google Meet API доступны только аккаунт�
 npm run check            # все проверки: смоук, основной API-поток, расширенный поток, OAuth
 npm run check:smoke      # конфигурация, OAuth-ссылка, разбор документов, схемы, скиллы
 npm run check:api        # исходные 27 инструментов на заглушке Google API
-npm run check:expanded   # новые инструменты 0.4–0.6 и 19 скиллов на заглушке Google API
+npm run check:expanded   # инструменты 0.4–0.6 и скиллы на заглушке Google API
+npm run check:ecosystem  # менеджер, реестр, read-only/подтверждения/аудит
 npm run check:oauth      # ссылка → редирект → обмен → хранение → refresh → forget
 ```
 
