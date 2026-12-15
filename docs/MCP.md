@@ -44,7 +44,7 @@ DSH уже содержит `@deepseek-ai/dsh-mcp-client` и `mcp-manager` (stdi
 ```
 Требует developer token, OAuth/ADC (`adwords` scope), доступ к Ads-аккаунту.
 
-## Workspace MCP (remote, опционально)
+## Workspace MCP (remote): активны Gmail, Drive, Calendar
 Официальные Streamable HTTP серверы:
 - **gmail**: https://gmailmcp.googleapis.com/mcp/v1
 - **drive**: https://drivemcp.googleapis.com/mcp/v1
@@ -56,6 +56,52 @@ DSH уже содержит `@deepseek-ai/dsh-mcp-client` и `mcp-manager` (stdi
 - **tasks**: https://tasksmcp.googleapis.com/mcp/v1
 - **people**: https://people.googleapis.com/mcp/v1
 
-Требуют включения соответствующих MCP API и OAuth-клиента AI-агента. Включайте по одному, с `toolLoading: on-demand`. Нативные инструменты `dsh-google-workspace` остаются основными, чтобы не дублировать контекст.
+### Активная конфигурация: Gmail, Drive, Calendar
+
+В текущем профиле DSH постоянно настроены три официальных сервера через `mcp-manager` в `~/.dsh/profiles/desktop/cordis.patch.yml`:
+
+| Сервер | URL | credentialKey | OAuth scope |
+|---|---|---|---|
+| `google-gmail` | `https://gmailmcp.googleapis.com/mcp/v1` | `mcp-client/google-gmail` | `https://www.googleapis.com/auth/gmail.readonly` |
+| `google-drive` | `https://drivemcp.googleapis.com/mcp/v1` | `mcp-client/google-drive` | `https://www.googleapis.com/auth/drive.readonly` |
+| `google-calendar` | `https://calendarmcp.googleapis.com/mcp/v1` | `mcp-client/google-calendar` | `https://www.googleapis.com/auth/calendar.readonly` |
+
+Все три используют `transport: streamable-http`, `toolLoading: on-demand` и `oauth.clientId` официального Web OAuth-клиента. Секрет клиента в YAML не записывается; подробности OAuth и привязки redirect URI — в [OAUTH.md](OAUTH.md).
+
+```yaml
+- id: mcp-manager
+  config:
+    servers:
+      google-gmail:
+        transport: streamable-http
+        url: 'https://gmailmcp.googleapis.com/mcp/v1'
+        toolLoading: on-demand
+        oauth:
+          credentialKey: mcp-client/google-gmail
+          clientId: '<web-oauth-client-id>.apps.googleusercontent.com'
+          scope: 'https://www.googleapis.com/auth/gmail.readonly'
+      google-drive:
+        transport: streamable-http
+        url: 'https://drivemcp.googleapis.com/mcp/v1'
+        toolLoading: on-demand
+        oauth:
+          credentialKey: mcp-client/google-drive
+          clientId: '<web-oauth-client-id>.apps.googleusercontent.com'
+          scope: 'https://www.googleapis.com/auth/drive.readonly'
+      google-calendar:
+        transport: streamable-http
+        url: 'https://calendarmcp.googleapis.com/mcp/v1'
+        toolLoading: on-demand
+        oauth:
+          credentialKey: mcp-client/google-calendar
+          clientId: '<web-oauth-client-id>.apps.googleusercontent.com'
+          scope: 'https://www.googleapis.com/auth/calendar.readonly'
+```
+
+После изменения patch-файла нужно перезагрузить именно `mcp-manager`: перечитывания только плагина google-workspace недостаточно. В текущей проверке помогло последовательное выключение и включение строки `include:mcp-manager`; затем `google_integrations_status` показал `configured: true, status: connected` для всех трёх серверов. Инструменты подключаются по требованию через `mcp__google-<server>__load_tools`; после загрузки они доступны в каталоге на следующем шаге.
+
+Проверено после перезагрузки `mcp-manager` и удаления временного helper: Gmail `list_labels` и `search_threads` (1 входящая цепочка при pageSize 1), Drive `list_recent_files` (2 файла при pageSize 2), Calendar `list_calendars` (4 календаря). Временный helper в установленный пакет больше не входит; npm-версия 0.9.0 остаётся без изменений.
+
+Остальные серверы из списка выше (Docs, Sheets, Slides, Chat, Tasks, People) не активированы: для них потребуются отдельные OAuth-согласия с их read-only scopes и добавление redirect URI в OAuth-клиент. Нативные инструменты `dsh-google-workspace` и gwscli остаются основными, чтобы не дублировать контекст.
 
 Точная настройка: https://developers.google.com/workspace/guides/configure-mcp-servers
