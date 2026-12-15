@@ -3,6 +3,13 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [0.7.3] — 2026-12-16
+
+### Исправлено
+
+- `contacts_list` обращается к правильному адресу People API — `/v1/people/me/connections` (прежний путь `/v1/me/connections` возвращал 404). Проверено на реальном аккаунте после обновления.
+- Подсказка при 403 по-прежнему указывает включить нужный API в Google Cloud; для новых сервисов нужны Slides API, Forms API, Google Chat API и Google Meet API.
+
 ## [0.7.2] — 2026-12-16
 
 ### Исправлено
