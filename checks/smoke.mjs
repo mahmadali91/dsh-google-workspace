@@ -5,7 +5,7 @@
  * Запуск: node checks/smoke.mjs
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -19,6 +19,7 @@ import { buildAuthUrl } from '../lib/oauth.js';
 import { appendPrefix, flattenDocument, documentEndIndex } from '../lib/text.js';
 import { fileIdOf, normalizeValues, toRange } from '../lib/tools.js';
 import { SKILL_NAMES, readSkillPack, parseSkillText } from '../lib/skills.js';
+import { PACKAGE } from '../lib/integrations.manifest.js';
 
 const checks = [];
 const check = (name, run) => checks.push({ name, run });
@@ -385,6 +386,22 @@ check('apply регистрирует скиллы через сервис skill
     assert.ok(skill.content.length > 50);
     assert.equal(skill.resourceBase.kind, 'directory');
   }
+});
+
+check('локализация и версия: en/ru/zh и 0.10.0', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.version, '0.10.0');
+  assert.equal(PACKAGE.version, pkg.version);
+  assert.ok(existsSync(new URL('../README.zh.md', import.meta.url)));
+  const titles = new Set();
+  for (const code of ['en', 'ru', 'zh']) {
+    const locale = JSON.parse(readFileSync(new URL('../locale/' + code + '.json', import.meta.url), 'utf8'));
+    assert.ok(locale.meta?.title?.length > 5, code);
+    assert.ok(locale.meta.description.includes('69'), code);
+    assert.ok(locale.meta.description.includes('24'), code);
+    titles.add(locale.meta.title);
+  }
+  assert.equal(titles.size, 3);
 });
 
 let failed = 0;

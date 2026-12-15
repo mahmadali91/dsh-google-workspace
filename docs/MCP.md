@@ -100,7 +100,7 @@ DSH уже содержит `@deepseek-ai/dsh-mcp-client` и `mcp-manager` (stdi
 
 После изменения patch-файла нужно перезагрузить именно `mcp-manager`: перечитывания только плагина google-workspace недостаточно. В текущей проверке помогло последовательное выключение и включение строки `include:mcp-manager`; затем `google_integrations_status` показал `configured: true, status: connected` для всех трёх серверов. Инструменты подключаются по требованию через `mcp__google-<server>__load_tools`; после загрузки они доступны в каталоге на следующем шаге.
 
-Проверено после перезагрузки `mcp-manager` и удаления временного helper: Gmail `list_labels` и `search_threads` (1 входящая цепочка при pageSize 1), Drive `list_recent_files` (2 файла при pageSize 2), Calendar `list_calendars` (4 календаря). Временный helper в установленный пакет больше не входит; npm-версия 0.9.0 остаётся без изменений.
+Проверено после перезагрузки `mcp-manager` и удаления временного helper: Gmail `list_labels` и `search_threads` (1 входящая цепочка при pageSize 1), Drive `list_recent_files` (2 файла при pageSize 2), Calendar `list_calendars` (4 календаря). Временный helper в установленный пакет больше не входит; npm-версия 0.10.0 не содержит helper, код нативных инструментов не менялся.
 
 Остальные серверы из списка выше (Docs, Sheets, Slides, Chat, Tasks, People) не активированы: для них потребуются отдельные OAuth-согласия с их read-only scopes и добавление redirect URI в OAuth-клиент. Нативные инструменты `dsh-google-workspace` и gwscli остаются основными, чтобы не дублировать контекст.
 

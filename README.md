@@ -1,5 +1,7 @@
 # dsh-google-workspace
 
+Русский · [中文](README.zh.md)
+
 [![npm version](https://img.shields.io/npm/v/dsh-google-workspace.svg)](https://www.npmjs.com/package/dsh-google-workspace)
 [![checks](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/mahmadali91/dsh-google-workspace/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -9,23 +11,24 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **69 ин
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы, отвечает на письма, планирует встречи и собирает отчёты. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
 
-## Google Ecosystem (0.9.0)
+## Google Ecosystem (0.10.0)
 
 Всё находится в этом плагине, отдельный плагин не нужен.
 
 - **Менеджер:** `google_integrations_status` (CLI, навыки, MCP, безопасность), `google_integrations_registry` (источники и пресеты), `google_integrations_skill` (ленивая загрузка официального SKILL.md).
-- **Официальные навыки:** 38 в 5 router-группах (`google-cloud` 17, `google-firebase` 15, `google-ads` 3, `google-analytics` 2, `google-workspace-cli` 1). Всего в каталоге DSH 24 навыка: 19 сценариев/ролей + 5 router-навыков.
-- **MCP:** Firebase MCP и Google Analytics MCP подключаются строками бандла с `toolLoading: on-demand`; Google Ads MCP установлен, включается после получения developer token/ADC. Официальные Workspace MCP для Gmail, Drive и Calendar подключены в текущем профиле (remote Streamable HTTP, on-demand, только read-only scopes) — см. [docs/MCP.md](docs/MCP.md) и [docs/OAUTH.md](docs/OAUTH.md). Остальные Workspace MCP не активированы; нативный Workspace остаётся основным.
+- **Официальные навыки:** 38 в 5 router-группах (`google-cloud` 17, `google-firebase` 15, `google-ads` 3, `google-analytics` 2, `google-workspace-cli` 1); router-навыки: `google-cloud`, `google-firebase`, `google-ads`, `google-analytics`, `google-workspace-cli`. Всего в каталоге DSH 24 навыка: 19 сценариев/ролей + 5 router-навыков.
+- **MCP:** Firebase MCP и Google Analytics MCP (stdio) подключаются строками бандла с `toolLoading: on-demand`; для Google Ads MCP нужен developer token/ADC. Официальные Workspace MCP (`google-gmail`, `google-drive`, `google-calendar`) постоянно настроены в `mcp-manager` текущего профиля: Streamable HTTP, on-demand, только `gmail.readonly`, `drive.readonly`, `calendar.readonly`. Остальные Workspace MCP (Docs, Sheets, Slides, Chat, Tasks, People) не активированы. Конфигурация и живые проверки — в [docs/MCP.md](docs/MCP.md), OAuth — в [docs/OAUTH.md](docs/OAUTH.md).
 - **Безопасность:** `readOnly`, `confirmMutations` (DSH approval через `tools/pre-execute`, по умолчанию включено), журнал JSONL `auditLog`. Подтверждение требуется для отправки писем, удаления, выдачи прав, изменения файлов/календаря/задач и MCP-инструментов Google с изменяющими действиями.
 - **Профили аккаунтов:** поле `profile` (по умолчанию `default`) — отдельные записи credentials `dsh-google-workspace/<profile>` и отдельный файл гранта.
 - **CLI:** `gwscli`, `gcloud`, `firebase-tools`, `analytics-mcp`, `google-ads-mcp` устанавливаются отдельно; см. [docs/INSTALL.md](docs/INSTALL.md), [docs/OAUTH.md](docs/OAUTH.md), [docs/MCP.md](docs/MCP.md), [docs/STATUS.md](docs/STATUS.md).
+- **Локализация:** `en`, `ru`, `zh` — `locale/en.json`, `locale/ru.json`, `locale/zh.json`; китайское руководство — [README.zh.md](README.zh.md).
 
 ## Установка
 
 Из npm — одна команда:
 
 ```sh
-dsh plugin add dsh-google-workspace
+dsh plugin add dsh-google-workspace@0.10.0
 ```
 
 Или через интерфейс: **Plugins → Add plugin** → вставить `dsh-google-workspace` (npm)
@@ -51,6 +54,8 @@ dsh plugin add dsh-google-workspace
 4. Скопируйте `client_id` и `client_secret`.
 
 Google Chat API и Google Meet API доступны только аккаунтам Google Workspace; для личного Gmail эти два сервиса могут быть недоступны, остальные инструменты работают.
+
+Для нативных инструментов этого раздела нужен Desktop-клиент. Официальные remote Workspace MCP используют отдельный **Web application** OAuth-клиент с пометкой «Use this client for an AI-powered agent» и свои read-only scopes — см. [docs/OAUTH.md](docs/OAUTH.md) и [docs/INSTALL.md](docs/INSTALL.md).
 
 ### Ключи и вход
 
@@ -91,7 +96,9 @@ Google Chat API и Google Meet API доступны только аккаунт�
 
 > Проверь непрочитанные письма, ответь Анне по документу и поставь задачу на пятницу.
 
-## Инструменты (66)
+## Инструменты (69)
+
+66 инструментов обращаются к Google API (ниже по сервисам), ещё 3 — инструменты Google Integration Manager.
 
 ### Gmail
 
@@ -173,22 +180,36 @@ Google Chat API и Google Meet API доступны только аккаунт�
 
 Все инструменты, которые работают с файлами, принимают `fileId` как id, так и обычную ссылку из браузера.
 
-## Скиллы-сценарии и роли (19)
+### Google Integration Manager (3)
 
-Плагин регистрирует в каталоге скиллов DSH 15 готовых сценариев и 4 роли. Они загружаются по мере надобности и не раздувают каждый запрос; попросите агента использовать нужный скилл или назовите его по имени.
+| Инструмент | Что делает |
+|---|---|
+| `google_integrations_status` | Состояние установленного пакета, CLI, групп официальных навыков, MCP-серверов и защиты |
+| `google_integrations_registry` | Источники и закреплённые коммиты 38 официальных навыков, 5 групп и пресеты MCP |
+| `google_integrations_skill` | Ленивая загрузка официального `SKILL.md` из реестра |
+
+## Навыки в каталоге DSH (24)
+
+Плагин регистрирует в каталоге скиллов DSH 19 готовых сценариев/ролей (15 сценариев и 4 роли) и 5 router-навыков для официальных Google Agent Skills. Они загружаются по мере надобности и не раздувают каждый запрос; попросите агента использовать нужный скилл или назовите его по имени.
 
 **Сценарии:** `gws-mail-triage` (разбор входящих), `gws-email-to-task` (письмо → задача), `gws-reply-from-doc` (ответ по документу), `gws-weekly-digest` (дайджест недели), `gws-meeting-prep` (подготовка к встрече), `gws-find-free-time` (поиск свободного слота), `gws-save-attachments` (сохранить вложения), `gws-share-doc` (поделиться и уведомить), `gws-expense-tracker` (трекер расходов), `gws-events-from-sheet` (события из таблицы), `gws-compare-sheets` (сравнить листы), `gws-sheet-to-csv` (выгрузка CSV), `gws-report-from-sheet` (отчёт из таблицы в документ), `gws-overdue-tasks` (просроченные задачи), `gws-postmortem` (разбор инцидента).
 
 **Роли:** `gws-persona-executive-assistant` (ассистент руководителя), `gws-persona-project-manager` (руководитель проекта), `gws-persona-team-lead` (тимлид), `gws-persona-sales-ops` (sales-ops).
+
+**Router-навыки (5):** `google-cloud` (17 официальных навыков), `google-firebase` (15), `google-ads` (3), `google-analytics` (2), `google-workspace-cli` (1) — всего 38 официальных навыков из закреплённых источников; подробности в [docs/SKILLS.md](docs/SKILLS.md).
 
 ## Конфигурация
 
 | Поле | По умолчанию | Смысл |
 |---|---|---|
 | `clientId` / `clientSecret` | env `DSH_GOOGLE_CLIENT_ID` / `DSH_GOOGLE_CLIENT_SECRET` | OAuth-клиент Google |
-| `clientFile` | — | JSON-ключ клиента из Google Cloud вместо пары полей |
+| `clientFile` | `~/.dsh/google-workspace/client.json`, если файл есть | JSON-ключ клиента из Google Cloud вместо пары полей |
+| `profile` | `default` (env `DSH_GOOGLE_PROFILE`) | Профиль аккаунта: запись credentials `dsh-google-workspace/<profile>` и отдельный файл гранта |
+| `readOnly` | `false` | Запретить изменяющие Google-инструменты |
+| `confirmMutations` | `true` | Подтверждать изменения через DSH approvals |
+| `auditLog` | `~/.dsh/google-workspace/audit.log` | Журнал действий JSONL |
 | `port` | `53682` | Начальный loopback-порт для входа (10 попыток) |
-| `scopes` | все сервисы плагина (см. ниже) | Запрашиваемые разрешения |
+| `scopes` | `DEFAULT_SCOPES` — все сервисы (см. `lib/config.js`) | Запрашиваемые разрешения (задаётся через config) |
 | `tokenFile` | `~/.dsh/google-workspace/grant.json` | Файл доступа, если сервис credentials недоступен |
 | `maxChars` | `20000` | Предел текста в `gdoc_read` |
 | `timeoutMs` | `30000` | Таймаут одного запроса к Google |
@@ -209,6 +230,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
   **чтение Google Analytics 4** (`analytics.readonly`), **чтение Google Search Console** (`webmasters.readonly`) и e-mail аккаунта.
 - GA4 и Search Console доступны **только на чтение**: плагин не меняет настройки свойств,
   не создаёт цели и не правит карты сайта. Формы тоже только читаются: создать или изменить форму нельзя.
+- Официальные Workspace MCP (`google-gmail`, `google-drive`, `google-calendar`) запрашивают только `gmail.readonly`, `drive.readonly`, `calendar.readonly`; их OAuth-клиент и токены хранятся отдельно от нативного входа. Токены и `client_secret` не записываются в `cordis.patch.yml` и Git; см. [docs/OAUTH.md](docs/OAUTH.md).
 - `gmail_send`, `gmail_reply`, `gmail_forward`, `gchat_send` отправляют сообщение сразу и без отмены: агент должен показать адресата, тему и текст до вызова. `gmail_modify` с `trash`/`delete`, `gdrive_trash` с `delete`, `calendar_delete`, `tasks_delete`, `contacts_save` и `gdrive_share` меняют данные необратимо или дают доступ другим — проверяйте объект до вызова.
 - Gmail-вложения ограничены 24 МБ на письмо; файлы больше не принимаются. Письма отправляются обычным текстом (UTF-8).
 - Плагин не хранит копии документов: каждый инструмент делает запрос к Google API в момент вызова.
@@ -234,7 +256,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
 ## Разработка
 
 ```sh
-npm run check            # все проверки: смоук, основной API-поток, расширенный поток, OAuth
+npm run check            # все проверки: смоук, основной API-поток, расширенный поток, экосистема, OAuth
 npm run check:smoke      # конфигурация, OAuth-ссылка, разбор документов, схемы, скиллы
 npm run check:api        # исходные 27 инструментов на заглушке Google API
 npm run check:expanded   # инструменты 0.4–0.6 и скиллы на заглушке Google API
@@ -249,7 +271,7 @@ npm run check:oauth      # ссылка → редирект → обмен → 
 - `lib/services/*.js` — определения инструментов по сервисам: gmail, calendar, tasks, drive, sheets, docs, slides, forms, chat, meet, contacts, analytics; `lib/tools.js` собирает их вместе и регистрирует `gws_auth`.
 - `lib/skills.js` и `skills/<имя>/SKILL.md` — сценарии и роли; они регистрируются в сервисе `skills` хоста напрямую (`ctx.skills.register`), а плагин объявляет `inject = ['tools', 'skills']` — так же, как `dsh-remotion` и другие DSH-плагины с навыками.
 - Новый инструмент = метод в соответствующем `lib/services/<сервис>.js` (+ адрес в `lib/google.js`, если нужен новый запрос) + строка в наборе проверок `checks/expanded.flow.mjs`; схемы параметров проверяет отдельная проверка на поддерживаемое подмножество JSON Schema.
-- CI (GitHub Actions) гоняет все четыре набора на Node 20 и 22 при каждом push и pull request.
+- CI (GitHub Actions) гоняет все пять наборов на Node 20 и 22 при каждом push и pull request.
 
 ## Ограничения
 
@@ -264,3 +286,4 @@ npm run check:oauth      # ссылка → редирект → обмен → 
 - **GA4 и Search Console:** только отчёты и чтение списков; изменение свойств, аудиторий, целей, карт сайта и запросы на переобход не поддерживаются.
 - Сознательно не входят: Google Keep (корпоративный API), Classroom, Admin SDK Reports, Apps Script, Model Armor, подписки Workspace Events/watch (нужен Pub/Sub), Google Cloud CLI/IAM. Google Vault и Google Photos тоже не поддерживаются.
 - Ссылка входа живёт на 127.0.0.1, поэтому открывать её нужно на той же машине.
+- В locale-файлах локализованы название и описание плагина для Plugin Manager, а также README; тексты описаний инструментов и полей настроек в DSH пока на русском.

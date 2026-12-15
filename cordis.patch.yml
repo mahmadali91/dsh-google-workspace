@@ -1,6 +1,6 @@
-# Бандл dsh-google-workspace: строка плагина, регистрирующая 66 инструментов Google Workspace
-# (Gmail, Календарь, Задачи, Диск, Docs, Sheets, Slides, Forms, Chat, Meet, Контакты,
-# GA4, Search Console) и 19 скиллов-сценариев и ролей.
+# Бандл dsh-google-workspace: регистрирует 69 инструментов (66 Google API и 3 менеджера)
+# и 24 навыка (19 сценариев/ролей и 5 router-навыков). Сервисы: Gmail, Календарь,
+# Задачи, Диск, Docs, Sheets, Slides, Forms, Chat, Meet, Контакты, GA4, Search Console.
 #
 # Строка уже приходит из этого патча. Свой cordis.patch.yml (профиль desktop:
 # ~/.dsh/profiles/desktop/cordis.patch.yml) нужен только чтобы переопределить config —

@@ -1,7 +1,7 @@
 {
   "name": "dsh-google-workspace",
-  "version": "0.9.0",
-  "description": "Google Ecosystem for DeepSeek Harness (69 tools + 24 skills): Workspace (Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Chat, Meet), GA4, Search Console, Google Integration Manager, 38 official Google Agent Skills (Cloud, Firebase, Ads, Analytics, gwscli), MCP presets (Firebase, Analytics, Ads, Workspace) and safety gates.",
+  "version": "0.10.0",
+  "description": "Google Ecosystem for DeepSeek Harness: 69 tools and 24 skills — Workspace (Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Chat, Meet), GA4, Search Console, Google Integration Manager, 38 official Google Agent Skills (Cloud, Firebase, Ads, Analytics, gwscli), MCP presets (Firebase, Analytics, Ads, Workspace), safety gates and per-account profiles.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -22,6 +22,7 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
+    "README.zh.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
@@ -55,6 +56,9 @@
     "google-analytics",
     "google-search-console",
     "ga4",
+    "google-mcp",
+    "google-integrations",
+    "google-agent-skills",
     "google-cloud",
     "firebase",
     "google-ads",

@@ -1,22 +1,23 @@
-# Состояние Google Ecosystem (2026-12-16, dsh-google-workspace 0.9.0)
+# Состояние Google Ecosystem (2026-12-16, dsh-google-workspace 0.10.0)
 
 Всё реализовано в одном плагине dsh-google-workspace. Отдельный плагин dsh-google-integrations не используется: удалён из профиля и локальной папки; его прежний GitHub-репозиторий архивирован (удаление недоступно без scope delete_repo).
 
 ## Работает и проверено
 
-- npm: dsh-google-workspace@0.9.0 опубликован (registry latest 0.9.0) и установлен в профиль DSH из registry как пакет (не локальная ссылка): 69 инструментов и 24 навыка (19 сценариев/ролей + 5 router-скиллов), 3 инструмента менеджера.
+- npm: dsh-google-workspace@0.10.0 опубликован (registry latest 0.10.0) и установлен в профиль DSH из registry как пакет (не локальная ссылка): 69 инструментов и 24 навыка (19 сценариев/ролей + 5 router-скиллов), 3 инструмента менеджера.
 - Google Integration Manager: google_integrations_status, google_integrations_registry, google_integrations_skill. Ленивая загрузка официального gcloud SKILL.md проверена через инструмент.
 - Реестр: 38 официальных навыков (Google Cloud 17, Firebase 15, Ads API 3, Analytics 2, gwscli 1) с закреплёнными коммитами, лицензиями и THIRD_PARTY_NOTICES.
 - Безопасность: readOnly, confirmMutations (DSH tools/pre-execute, по умолчанию включено), auditLog JSONL; MCP-инструменты Google классифицируются fail-closed (неизвестное имя требует подтверждения); проверки deny/ask/allow; запись в audit.log работает.
 - Профили аккаунтов: поле profile (default/work) даёт отдельные записи dsh-google-workspace/<profile> и отдельный файл гранта; покрыто проверками.
-- Полный набор проверок: smoke (18), api flow, expanded flow (69 инструментов), ecosystem flow (38 официальных навыков + безопасность + профили), oauth flow — проходят.
+- Полный набор проверок: smoke (19, включая локализацию en/ru/zh и версию), api flow, expanded flow (69 инструментов), ecosystem flow (38 официальных навыков + безопасность + профили), oauth flow — проходят.
 - CLI установлены: gwscli 1.0.21.1044502611, gcloud 596.0.0, firebase-tools 15.40.0, analytics-mcp, google-ads-mcp; найдены Google Integration Manager (все true).
 - Firebase CLI: вход выполнен (mahmadali91@gmail.com). Firebase MCP (stdio, on-demand) живой: firebase_list_projects успешно ответил, в текущем аккаунте 0 Firebase-проектов.
 - gcloud: gcloud auth login выполнен (mahmadali91@gmail.com); gcloud projects list успешно вернул проекты (5 шт.).
 - Google Analytics MCP (stdio, on-demand): живой read-only вызов get_account_summaries успешно вернул 4 account summary (включая GA4-свойства). ADC создан локально из уже выданного нативному плагину гранта с analytics.readonly; файл 0600.
 - gwscli: вход выполнен (gwscli auth login --bundle=readonly, 17 read-only scopes). Живая read-only команда gwscli drive list_recent_files --pageSize 1 успешно вернула 1 файл. Для gwscli в проекте personal-mode-app (909260855324) включены официальные API: drivemcp, gmailmcp, docsmcp, sheetsmcp, slidesmcp, calendarmcp, chatmcp, tasksmcp, people.googleapis.com.
-- Официальные Google Workspace MCP (remote, Streamable HTTP): google-gmail, google-drive и google-calendar постоянно настроены в `mcp-manager` профиля desktop с `toolLoading: on-demand` и только read-only scopes (gmail.readonly, drive.readonly, calendar.readonly). После удаления временного helper, перезагрузки mcp-manager и плагина google_integrations_status показывает все три сервера connected, а живые вызовы после перезагрузки успешны: Gmail list_labels/search_threads, Drive list_recent_files (2 файла), Calendar list_calendars (4 календаря). Подключение сделано конфигурацией профиля и OAuth-грантами; код npm 0.9.0 не менялся.
-- GitHub: mahmadali91/dsh-google-workspace, main — 6c33bb4 или новее; npm-версия 0.9.0 содержит тот же код.
+- Официальные Google Workspace MCP (remote, Streamable HTTP): google-gmail, google-drive и google-calendar постоянно настроены в `mcp-manager` профиля desktop с `toolLoading: on-demand` и только read-only scopes (gmail.readonly, drive.readonly, calendar.readonly). После удаления временного helper, перезагрузки mcp-manager и плагина google_integrations_status показывает все три сервера connected, а живые вызовы после перезагрузки успешны: Gmail list_labels/search_threads, Drive list_recent_files (2 файла), Calendar list_calendars (4 календаря). Подключение сделано конфигурацией профиля и OAuth-грантами; в 0.10.0 код нативных инструментов не менялся.
+- Локализация: `locale/en.json`, `locale/ru.json`, `locale/zh.json` (название и описание для Plugin Manager), а также `README.zh.md`; версия 0.10.0 и счётчики 69/24 проверяются smoke-тестом.
+- GitHub: mahmadali91/dsh-google-workspace, ветка main — релиз 0.10.0; npm-версия 0.10.0 соответствует коду релиза. Запись в каталоге 1024Store подаётся отдельно через PR в awesome-deepseek-harness-plugins.
 
 ## Что важно знать про OAuth
 

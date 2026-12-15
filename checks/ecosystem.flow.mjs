@@ -77,7 +77,7 @@ const ctx3 = { tools: { register: (def) => (capturedTools.set(def.name, def), ()
 apply(ctx3, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
 const run = (name, args) => capturedTools.get(name).execute(args ?? {}, {});
 const status = await run('google_integrations_status');
-assert.equal(status.package.version, '0.9.0');
+assert.equal(status.package.version, '0.10.0');
 assert.equal(status.safety.confirmMutations, true);
 assert.equal(status.skillGroups.find((g) => g.router === 'google-firebase').upstream.length, 15);
 const registry = await run('google_integrations_registry');

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.0] — 2026-12-16
+
+### Локализация, полное описание и каталог
+
+- Добавлен упрощённый китайский: `locale/zh.json` (название и описание для Plugin Manager) и `README.zh.md`; в `locale/en.json` и `locale/ru.json` обновлены название и описание. Поддерживаются локали `en`, `ru`, `zh`.
+- Метаданные пакета, бандла и локалей синхронизированы с фактическим набором: 69 инструментов (66 Google API + 3 Google Integration Manager), 24 навыка в каталоге DSH (19 сценариев/ролей + 5 router-навыков), 38 официальных Google Agent Skills, MCP для Firebase, Analytics, Ads и Workspace (Gmail, Drive, Calendar — read-only, on-demand), защита readOnly/confirmMutations/auditLog и профили аккаунтов.
+- README дополнен полным перечнем инструментов и навыков, менеджером, разделами локализации, MCP и всеми полями конфигурации. Обновлены версии в INSTALL, UPDATE, STATUS, AUDIT, OAUTH и MCP; исправлена ссылка на `lib/integrations.manifest.js`.
+- Smoke-проверки теперь проверяют версию 0.10.0, три локали, китайский README и счётчики 69/24. Нативные инструменты и OAuth-логика не менялись.
+
 ## [0.9.0] — 2026-12-16
 
 ### Google Ecosystem полностью внутри dsh-google-workspace
