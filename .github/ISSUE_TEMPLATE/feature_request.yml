@@ -14,7 +14,7 @@ body:
     attributes:
       label: Область
       options:
-        - Новый сервис Google (Slides, Forms, Photos…)
+        - Новый сервис Google (Keep, Classroom, Meet, Chat…)
         - Новый инструмент для существующего сервиса
         - Улучшение входа / разрешений
         - Документация

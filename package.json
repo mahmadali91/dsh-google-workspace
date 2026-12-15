@@ -1,7 +1,7 @@
 {
   "name": "dsh-google-workspace",
-  "version": "0.3.2",
-  "description": "Google Workspace tools for DeepSeek Harness (27 tools): Docs, Sheets, Drive, Gmail, Calendar, Tasks, Contacts, Google Analytics 4 reports and Search Console data. Own OAuth flow inside the plugin, no MCP server or cloud middleman.",
+  "version": "0.7.0",
+  "description": "Google Workspace tools for DeepSeek Harness (66 tools + 19 scenario skills): Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Chat, Meet, Google Analytics 4 reports and Search Console data. Own OAuth flow inside the plugin, no MCP server or cloud middleman.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -14,6 +14,7 @@
   "files": [
     "index.js",
     "lib",
+    "skills",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -37,10 +38,16 @@
     "google",
     "google-docs",
     "google-sheets",
+    "google-slides",
+    "google-drive",
     "gmail",
     "google-calendar",
     "google-tasks",
-    "google-drive",
+    "google-contacts",
+    "google-forms",
+    "google-chat",
+    "google-meet",
+    "google-workspace",
     "oauth",
     "google-analytics",
     "google-search-console",
@@ -56,9 +63,10 @@
   },
   "author": "mahmadali91",
   "scripts": {
-    "check": "node checks/smoke.mjs && node checks/api.flow.mjs && node checks/oauth.flow.mjs",
+    "check": "node checks/smoke.mjs && node checks/api.flow.mjs && node checks/expanded.flow.mjs && node checks/oauth.flow.mjs",
     "check:smoke": "node checks/smoke.mjs",
     "check:api": "node checks/api.flow.mjs",
+    "check:expanded": "node checks/expanded.flow.mjs",
     "check:oauth": "node checks/oauth.flow.mjs"
   }
 }

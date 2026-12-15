@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Google Workspace: Документы, таблицы, почта, аналитика",
-    "description": "Google Workspace для агента: 27 инструментов — Документы и Таблицы (чтение, запись, создание), Диск (поиск, загрузка, скачивание, экспорт), Gmail (поиск, чтение, отправка), Календарь, Google Tasks, Контакты, отчёты Google Analytics 4 и данные Google Search Console. Вход выполняется один раз через собственный OAuth-клиент Google Cloud (Desktop app): gws_auth action=start. Ключи clientId и clientSecret задаются в настройках плагина. Запрашиваются полный доступ к Диску, чтение и отправка почты, календарь, задачи, чтение контактов, GA4 и Search Console; refresh-токен хранится в credentials. Правки только текстовые и применяются сразу; вложения в письмах не поддерживаются."
+    "title": "Google Workspace: Документы, таблицы, презентации, почта, аналитика",
+    "description": "Google Workspace для агента: 66 инструментов и 19 скиллов-сценариев — Документы, Таблицы, Презентации, Диск, Gmail, Календарь, Задачи, Контакты, Формы, Google Chat, Meet, отчёты Google Analytics 4 и данные Google Search Console. Вход выполняется один раз через собственный OAuth-клиент Google Cloud (Desktop app): gws_auth action=start. Ключи clientId и clientSecret задаются в настройках плагина. Запрашиваются полный доступ к Диску, почте (ярлыки, черновики, отправка), Календарю, Задачам и Контактам, презентациям и чтение Forms, Chat, Meet, GA4 и Search Console; refresh-токен хранится в credentials. Правки текстовые и применяются сразу; вложения в письмах — до 24 МБ. Chat и Meet доступны аккаунтам Google Workspace."
   }
 }

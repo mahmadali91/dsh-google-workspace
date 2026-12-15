@@ -3,6 +3,34 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [0.7.0] — 2026-12-16
+
+Версия объединяет утверждённые этапы 0.4.0–0.7.0. Инструментов стало **66** (было 27), добавлены **19 скиллов** — 15 сценариев и 4 роли.
+
+### Добавлено
+
+- **Gmail — полный цикл:** `gmail_thread` (вся переписка), `gmail_reply` (ответ и reply-all в цепочке), `gmail_forward` (с исходным текстом и вложениями), `gmail_draft` (создать, список, отправить, удалить), `gmail_modify` (ярлыки, архив, прочитано, звезда, корзина, удаление), `gmail_attachment` (скачать вложение). `gmail_send` получил скрытую копию и вложения до 24 МБ; `gmail_read` — получателей, Message-ID и список вложений; `gmail_labels` — создание, переименование и удаление; `gmail_search` — пагинацию до 100 писем.
+- **Календарь:** `calendar_list`, `calendar_update` (перенос, участники, ответ на приглашение, повторяемость RRULE, напоминания), `calendar_delete`, `calendar_freebusy`. `calendar_events` умеет выбирать календарь, собирать события всех календарей (`calendarId=all`), показывает участников, ссылку Meet и продолжение выдачи; `calendar_create_event` — участников, повторяемость, напоминания и ссылку Google Meet.
+- **Задачи:** `tasks_update`, `tasks_delete`, `tasks_move` (в другой список, под родителя или после соседа), `tasks_clear`; `tasks_lists` — создание, переименование и удаление списков; `tasks_list` — заметки, сроки и продолжение выдачи.
+- **Диск:** `gdrive_list`, `gdrive_create_folder`, `gdrive_move`, `gdrive_copy`, `gdrive_trash`, `gdrive_share` (права доступа для user/group/domain/anyone), `gdrive_comments` (список, добавление, ответ). `gdrive_search` ищет любые типы файлов, по содержимому и папке, с владельцами, размером и пагинацией; `drive_upload` конвертирует в Docs/Sheets/Slides; `drive_download` экспортирует Slides и другие форматы.
+- **Таблицы:** `gsheet_sheets` (добавить, переименовать, удалить, копировать лист), `gsheet_format` (шрифт, цвета, выравнивание, перенос, числовой формат, ширины, закрепление), `gsheet_rows` (вставка и удаление строк/столбцов).
+- **Документы:** `gdoc_insert` — форматированная вставка заголовков, списков, жирного и курсива; `gdoc_read` получил `format=markdown` — структуру с заголовками и списками.
+- **Новые сервисы:** Google Slides (`gslides_read`, `gslides_create`, `gslides_add_slide`, `gslides_replace_text`), Google Forms (`gforms_get`, `gforms_responses`), Google Chat (`gchat_spaces`, `gchat_messages`, `gchat_send`), Google Meet (`gmeet_create_space`, `gmeet_records`), Контакты (`contacts_list`, `contacts_save`, `contacts_groups`).
+- **Скиллы:** 15 сценариев (`gws-mail-triage`, `gws-email-to-task`, `gws-reply-from-doc`, `gws-weekly-digest`, `gws-meeting-prep`, `gws-find-free-time`, `gws-save-attachments`, `gws-share-doc`, `gws-expense-tracker`, `gws-events-from-sheet`, `gws-compare-sheets`, `gws-sheet-to-csv`, `gws-report-from-sheet`, `gws-overdue-tasks`, `gws-postmortem`) и 4 роли (`gws-persona-executive-assistant`, `gws-persona-project-manager`, `gws-persona-team-lead`, `gws-persona-sales-ops`). Регистрируются в сервисе skills DSH.
+- **Сквозное:** повторы запросов при 429/5xx с паузой, пагинация и смещения для Gmail, Диска, Календаря, Задач, GA4 (`offset`) и Search Console (`startRow`), общие помощники в `lib/helpers.js`, инструменты разнесены по `lib/services/*.js`.
+- **Проверки:** новый набор `checks/expanded.flow.mjs` (новые инструменты и 19 скиллов на заглушке Google API); в smoke добавлены Markdown-чтение и регистрация скиллов. Все проверки проходят на Node 20 и 22.
+
+### Изменено
+
+- Заголовок плагина в RU/EN и описания обновлены: 66 инструментов, 19 скиллов-сценариев, все сервисы, вложения до 24 МБ, Chat и Meet только для Google Workspace. README переписан по сервисам, добавлен раздел о скиллах и ролях, обновлены разрешения, ограничения и разработка.
+- Набор разрешений расширен: `gmail.modify` (вместо `gmail.readonly`), `contacts` (вместо `contacts.readonly`), добавлены `presentations`, `forms.body.readonly`, `forms.responses.readonly`, `chat.spaces.readonly`, `chat.messages`, `chat.messages.create`, `meetings.space.created`, `meetings.space.readonly`. После обновления нужно один раз выполнить `gws_auth action=forget` и `action=start`; `gws_auth status` показывает недостающие разрешения.
+- `gdrive_search` теперь ищет файлы всех типов, а не только Docs и Sheets; `calendar_events` по умолчанию, как и раньше, показывает основной календарь.
+- `drive_download` проверяет допустимость формата для типа файла; `tasks_list` возвращает `nextPageToken`, `ga4_report` — `limit`, `offset` и общее число строк.
+
+### Ограничения
+
+- Не добавлены: Google Keep, Classroom, Admin SDK Reports, Apps Script, Model Armor, Workspace Events/watch, Google Cloud CLI/IAM; формы только читаются, фильтры и автоответ Gmail не поддерживаются. Подробнее — в README.
+
 ## [0.3.2] — 2026-12-15
 
 ### Изменено

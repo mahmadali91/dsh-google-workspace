@@ -14,6 +14,7 @@ import { createStore } from './lib/store.js';
 import { createOAuth } from './lib/oauth.js';
 import { createGoogle } from './lib/google.js';
 import { buildTools } from './lib/tools.js';
+import { registerSkills, bundledSkillsDir } from './lib/skills.js';
 
 export const name = 'google-workspace';
 
@@ -99,7 +100,7 @@ export const Config = supportsVolatile(Schema)
   : undefined;
 
 /**
- * Вход плагина: собирает зависимости и регистрирует инструменты.
+ * Вход плагина: собирает зависимости, регистрирует инструменты и набор скиллов-сценариев.
  * @param ctx контекст хоста (нужен ctx.tools.register).
  * @param config строка плагина из cordis.patch.yml.
  */
@@ -112,7 +113,31 @@ export function apply(ctx, config) {
     ctx.tools.register(definition),
   );
 
+  const warn = (message) => {
+    const output = '[dsh-google-workspace] ' + message;
+    if (ctx.logger?.warn) ctx.logger.warn(output);
+    else console.warn(output);
+  };
+  let disposeSkills = () => {};
+  const installSkills = (scope) => {
+    try {
+      disposeSkills = registerSkills(scope?.skills ?? ctx.skills, bundledSkillsDir(), warn);
+      if (typeof scope?.effect === 'function') scope.effect(() => disposeSkills(), 'google-workspace.skills()');
+      else if (typeof ctx.effect === 'function') ctx.effect(() => disposeSkills(), 'google-workspace.skills()');
+    } catch (error) {
+      warn('Не удалось установить набор скиллов: ' + String(error?.message ?? error));
+    }
+  };
+  // Сервис skills может отсутствовать в урезанном профиле — тогда плагин просто без сценариев.
+  if (typeof ctx.inject === 'function') ctx.inject(['skills'], installSkills);
+  else if (ctx.skills !== undefined) installSkills(ctx);
+
   const teardown = () => {
+    try {
+      disposeSkills();
+    } catch {
+      // Скиллы уже могли быть выгружены хостом.
+    }
     oauth.dispose();
     for (const dispose of disposers) {
       if (typeof dispose === 'function') dispose();
@@ -130,3 +155,4 @@ export { resolveConfig, DEFAULT_SCOPES, CLIENT_SETUP_HINT, SIGN_IN_HINT } from '
 export { flattenDocument, documentEndIndex, appendPrefix } from './lib/text.js';
 export { buildAuthUrl } from './lib/oauth.js';
 export { normalizeValues, toRange, fileIdOf } from './lib/tools.js';
+export { parseSkillText, readSkillPack, SKILL_NAMES, bundledSkillsDir } from './lib/skills.js';

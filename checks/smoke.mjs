@@ -18,6 +18,7 @@ import { resolveConfig, DEFAULT_SCOPES } from '../lib/config.js';
 import { buildAuthUrl } from '../lib/oauth.js';
 import { appendPrefix, flattenDocument, documentEndIndex } from '../lib/text.js';
 import { fileIdOf, normalizeValues, toRange } from '../lib/tools.js';
+import { SKILL_NAMES, readSkillPack, parseSkillText } from '../lib/skills.js';
 
 const checks = [];
 const check = (name, run) => checks.push({ name, run });
@@ -106,7 +107,7 @@ check('range: строка передаётся как есть, пустая �
   assert.throws(() => toRange(undefined, undefined), /range/);
 });
 
-check('apply регистрирует двадцать семь инструментов', async () => {
+check('apply регистрирует шестьдесят шесть инструментов', async () => {
   const registered = [];
   const ctx = {
     tools: { register: (definition) => (registered.push(definition), () => {}) },
@@ -116,33 +117,72 @@ check('apply регистрирует двадцать семь инструме
   assert.deepEqual(
     registered.map((item) => item.name).sort(),
     [
-      'calendar_create_event',
-      'calendar_events',
-      'contacts_search',
-      'drive_download',
-      'drive_upload',
-      'ga4_properties',
-      'ga4_report',
-      'gdoc_append',
-      'gdoc_create',
-      'gdoc_read',
-      'gdoc_replace',
-      'gdrive_search',
-      'gmail_labels',
-      'gmail_read',
-      'gmail_search',
-      'gmail_send',
-      'gsc_query',
-      'gsc_sites',
-      'gsheet_append',
-      'gsheet_create',
-      'gsheet_read',
-      'gsheet_write',
-      'gws_auth',
-      'tasks_add',
-      'tasks_complete',
-      'tasks_list',
-      'tasks_lists',
+      "calendar_create_event",
+      "calendar_delete",
+      "calendar_events",
+      "calendar_freebusy",
+      "calendar_list",
+      "calendar_update",
+      "contacts_groups",
+      "contacts_list",
+      "contacts_save",
+      "contacts_search",
+      "drive_download",
+      "drive_upload",
+      "ga4_properties",
+      "ga4_report",
+      "gchat_messages",
+      "gchat_send",
+      "gchat_spaces",
+      "gdoc_append",
+      "gdoc_create",
+      "gdoc_insert",
+      "gdoc_read",
+      "gdoc_replace",
+      "gdrive_comments",
+      "gdrive_copy",
+      "gdrive_create_folder",
+      "gdrive_list",
+      "gdrive_move",
+      "gdrive_search",
+      "gdrive_share",
+      "gdrive_trash",
+      "gforms_get",
+      "gforms_responses",
+      "gmail_attachment",
+      "gmail_draft",
+      "gmail_forward",
+      "gmail_labels",
+      "gmail_modify",
+      "gmail_read",
+      "gmail_reply",
+      "gmail_search",
+      "gmail_send",
+      "gmail_thread",
+      "gmeet_create_space",
+      "gmeet_records",
+      "gsc_query",
+      "gsc_sites",
+      "gsheet_append",
+      "gsheet_create",
+      "gsheet_format",
+      "gsheet_read",
+      "gsheet_rows",
+      "gsheet_sheets",
+      "gsheet_write",
+      "gslides_add_slide",
+      "gslides_create",
+      "gslides_read",
+      "gslides_replace_text",
+      "gws_auth",
+      "tasks_add",
+      "tasks_clear",
+      "tasks_complete",
+      "tasks_delete",
+      "tasks_list",
+      "tasks_lists",
+      "tasks_move",
+      "tasks_update",
     ],
   );
   for (const definition of registered) {
@@ -293,6 +333,55 @@ check('схемы инструментов не выходят за поддер
     visit(definition.output.schema, definition.name + '.output');
   }
   assert.deepEqual(problems, []);
+});
+
+check('markdown-чтение сохраняет заголовки, списки и таблицы', () => {
+  const document = {
+    body: {
+      content: [
+        { paragraph: { paragraphStyle: { namedStyleType: 'HEADING_1' }, elements: [{ textRun: { content: 'Раздел\n' } }] } },
+        { paragraph: { bullet: { listId: 'l1', nestingLevel: 0 }, elements: [{ textRun: { content: 'Пункт\n' } }] } },
+        { table: { tableRows: [{ tableCells: [{ content: [{ paragraph: { elements: [{ textRun: { content: 'Ячейка\n' } }] } }] }] }] } },
+        { paragraph: { elements: [{ textRun: { content: 'Обычный текст\n' } }] } },
+      ],
+    },
+  };
+  const md = flattenDocument(document, 5000, 'markdown');
+  assert.match(md.text, /^## Раздел/m);
+  assert.match(md.text, /^- Пункт/m);
+  assert.match(md.text, /\| Ячейка \|/);
+  assert.match(md.text, /Обычный текст/);
+  const plain = flattenDocument(document, 5000);
+  assert.doesNotMatch(plain.text, /^## Раздел/m);
+});
+
+check('набор сценариев и ролей читается без ошибок', () => {
+  const pack = readSkillPack();
+  assert.equal(pack.problems.length, 0);
+  assert.equal(pack.skills.length, 19);
+  assert.equal(SKILL_NAMES.length, 19);
+  assert.ok(SKILL_NAMES.includes('gws-mail-triage'));
+  assert.ok(SKILL_NAMES.includes('gws-persona-executive-assistant'));
+  assert.equal(parseSkillText('---\nname: "demo"\ndescription: "Описание"\n---\n\nТело').description, 'Описание');
+});
+
+check('apply регистрирует скиллы через сервис skills хоста', async () => {
+  const toolsRegistered = [];
+  const skillsRegistered = [];
+  const ctx = {
+    tools: { register: (definition) => (toolsRegistered.push(definition), () => {}) },
+    effect: () => {},
+    inject: (deps, callback) => callback({ skills: { register: (definition) => (skillsRegistered.push(definition), () => {}) }, effect: () => {} }),
+  };
+  apply(ctx, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
+  assert.equal(toolsRegistered.length, 66);
+  assert.equal(skillsRegistered.length, 19);
+  for (const skill of skillsRegistered) {
+    assert.match(skill.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok(skill.description.length > 10);
+    assert.ok(skill.content.length > 50);
+    assert.equal(skill.resourceBase.kind, 'directory');
+  }
 });
 
 let failed = 0;

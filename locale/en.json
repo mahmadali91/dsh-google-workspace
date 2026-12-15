@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Google Workspace: Docs, Sheets, Mail, Analytics",
-    "description": "Google Workspace for the agent: 27 tools — Docs and Sheets (read, write, create), Drive (search, upload, download, export), Gmail (search, read, send), Calendar, Google Tasks, Contacts, Google Analytics 4 reports and Google Search Console data. Sign in once with your own Google Cloud OAuth client (Desktop app): gws_auth action=start. Set clientId and clientSecret in the plugin settings. Requests full Drive access, Gmail read and send, Calendar, Tasks, Contacts read, GA4 and Search Console read; the refresh token is stored as a credentials record. Edits are text-only and apply immediately; email attachments are not supported."
+    "title": "Google Workspace: Docs, Sheets, Slides, Mail, Analytics",
+    "description": "Google Workspace for the agent: 66 tools and 19 scenario skills — Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Google Chat, Meet, Google Analytics 4 reports and Google Search Console data. Sign in once with your own Google Cloud OAuth client (Desktop app): gws_auth action=start. Set clientId and clientSecret in the plugin settings. Requests full Drive access, Gmail (labels, drafts, sending), Calendar, Tasks, Contacts, Slides, and read access to Forms, Chat, Meet, GA4 and Search Console; the refresh token is stored as a credentials record. Edits are text-based and apply immediately; email attachments up to 24 MB. Chat and Meet require a Google Workspace account."
   }
 }
