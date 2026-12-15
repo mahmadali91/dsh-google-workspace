@@ -80,6 +80,7 @@ export const Config = supportsVolatile(Schema)
       clientSecret: textField('OAuth client secret из Google Cloud', true).volatile(),
       clientFile: textField('Путь к JSON-ключу OAuth-клиента вместо пары clientId/clientSecret').volatile(),
       tokenFile: textField('Файл для хранения доступа, если сервис credentials недоступен').volatile(),
+      profile: textField('Профиль Google-аккаунта (default или имя профиля, например work)').volatile(),
       port: Schema.number()
         .description('Начальный loopback-порт для входа (по умолчанию 53682)')
         .default(53682)

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0] — 2026-12-16
+
+### Добавлено
+
+- Поле `profile` в настройках: отдельные записи credentials `dsh-google-workspace/<profile>` и отдельный файл гранта для каждого Google-аккаунта (`default` или имя профиля). `gws_auth` возвращает профиль.
+- Тесты и API-потоки проходят без изменений; номер версии 0.8.0.
+
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
