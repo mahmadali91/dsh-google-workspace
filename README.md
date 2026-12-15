@@ -5,7 +5,7 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
-Google Workspace для DeepSeek Harness: Документы, Таблицы, Диск, Gmail, Календарь, Задачи, Контакты, а также отчёты Google Analytics 4 и данные Google Search Console — из обычного диалога с агентом.
+Google Workspace для DeepSeek Harness: 27 инструментов — Документы, Таблицы, Диск, Gmail, Календарь, Задачи, Контакты, отчёты Google Analytics 4 и данные Google Search Console — из обычного диалога с агентом.
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы без вашего участия. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
 
@@ -17,9 +17,9 @@ Google Workspace для DeepSeek Harness: Документы, Таблицы, Д
 dsh plugin add dsh-google-workspace
 ```
 
-Или через интерфейс: **Plugins → Add plugin** → вставить
-`dsh-google-workspace` (npm) либо ссылку на репозиторий
-`https://github.com/mahmadali91/dsh-google-workspace`.
+Или через интерфейс: **Plugins → Add plugin** → вставить `dsh-google-workspace` (npm)
+либо ссылку на репозиторий `https://github.com/mahmadali91/dsh-google-workspace`;
+можно указать и папку пакета — ту, где лежит `package.json`.
 
 Плагин ставится в профиль DSH как обычный бандл. После установки заполните
 `clientId`/`clientSecret` (см. ниже) и перезапустите DSH — инструменты появятся
@@ -28,7 +28,9 @@ dsh plugin add dsh-google-workspace
 Плагин неофициальный: не связан с Google и не входит в поставку DeepSeek Harness.
 Лицензия — [MIT](LICENSE).
 
-## Что нужно подготовить
+## Настройка
+
+### OAuth-клиент Google
 
 Плагину нужен собственный OAuth-клиент Google — без него Google не пустит приложение к вашим файлам:
 
@@ -40,20 +42,18 @@ dsh plugin add dsh-google-workspace
    и **Search Console API**.
 4. Скопируйте `client_id` и `client_secret`.
 
-## Установка
+### Ключи и вход
 
-1. **Plugins → Add plugin** и укажите папку этого пакета — ту, где лежит `package.json`
-   (например `~/Downloads/dsh-google-workspace`).
-2. Впишите ключи: **Настройки → Плагины → Google Документы и таблицы** и заполните
-   `clientId` и `clientSecret`. Поля редактируются без перезапуска.
+1. Откройте **Настройки → Плагины → Google Workspace: Документы, таблицы, почта, аналитика**
+   и заполните `clientId` и `clientSecret`. Поля редактируются без перезапуска.
    Альтернативы: `config` в `~/.dsh/profiles/<профиль>/cordis.patch.yml`
    (для этой сборки профиль называется `desktop`, то есть
    `~/.dsh/profiles/desktop/cordis.patch.yml`) либо переменные окружения
    `DSH_GOOGLE_CLIENT_ID` и `DSH_GOOGLE_CLIENT_SECRET`.
-3. Запустите вход: попросите агента выполнить `gws_auth` с `action=start` и откройте
+2. Запустите вход: попросите агента выполнить `gws_auth` с `action=start` и откройте
    полученную ссылку. В браузере появится экран «Google не проверил это приложение» —
    **Дополнительно → Перейти к … (небезопасно)**. Это ожидаемо для личного OAuth-клиента.
-4. После «Доступ выдан: <почта>» вернитесь в DSH и попросите проверить вход
+3. После «Доступ выдан: <почта>» вернитесь в DSH и попросите проверить вход
    (`gws_auth` с `action=status`).
 
 Строка `google-workspace` уже появляется в собранном профиле из патча пакета.
@@ -172,11 +172,6 @@ npm run check:api   # только инструменты на заглушке 
 - CI (GitHub Actions) гоняет все три набора на Node 20 и 22 при каждом push и pull request,
   поэтому чужие изменения в OAuth-потоке не пройдут молча.
 
-## Скриншоты
-
-Реальный скриншот диалога содержал бы ваши письма и таблицы, поэтому в репозитории только
-схема работы — [docs/preview.svg](docs/preview.svg). Обезличенные скриншоты приветствуются
-в pull request.
 
 ## Ограничения
 
