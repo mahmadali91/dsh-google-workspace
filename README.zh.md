@@ -17,7 +17,7 @@
 
 - **管理器：** `google_integrations_status`（CLI、技能、MCP、安全）、`google_integrations_registry`（来源和预设）、`google_integrations_skill`（按需加载官方 SKILL.md）。
 - **官方技能：** 38 个，分为 5 个路由组（`google-cloud` 17、`google-firebase` 15、`google-ads` 3、`google-analytics` 2、`google-workspace-cli` 1）；路由技能：`google-cloud`、`google-firebase`、`google-ads`、`google-analytics`、`google-workspace-cli`。DSH 技能目录中共有 24 个技能：19 个场景/角色技能 + 5 个路由技能。
-- **MCP：** Firebase MCP 和 Google Analytics MCP（stdio）由 bundle 行连接，使用 `toolLoading: on-demand`；Google Ads MCP 需要 developer token/ADC。官方 Workspace MCP（`google-gmail`、`google-drive`、`google-calendar`）已在当前配置的 `mcp-manager` 中永久配置：Streamable HTTP、按需加载，仅使用 `gmail.readonly`、`drive.readonly`、`calendar.readonly`。其他 Workspace MCP（Docs、Sheets、Slides、Chat、Tasks、People）未启用。配置和真实调用见 [docs/MCP.md](docs/MCP.md)，OAuth 见 [docs/OAUTH.md](docs/OAUTH.md)。
+- **MCP：** Firebase MCP 和 Google Analytics MCP（stdio）由 bundle 行连接，使用 `toolLoading: on-demand`；Google Ads MCP 需要 developer token/ADC。官方 Workspace MCP（`google-gmail`、`google-drive`、`google-calendar`）已在当前配置的 `mcp-manager` 中永久配置：Streamable HTTP、按需加载，仅使用 `gmail.readonly`、`drive.readonly`、`calendar.readonly`。其他 Workspace MCP（Docs、Sheets、Slides、Chat、Tasks、People）未启用。配置和真实调用见 [docs/MCP.md](docs/MCP.md)，OAuth 见 [docs/OAUTH.md](docs/OAUTH.md)。 三个服务器都已保存 refresh 令牌：DSH 会在 access 令牌过期时自动刷新，并在管理器重新加载后自动重连（已于 2026-12-16 验证）。
 - **安全：** `readOnly`、`confirmMutations`（通过 DSH approval，默认开启）、JSONL 日志 `auditLog`。发送邮件、删除、授权、修改文件/日历/任务以及具有变更操作的 Google MCP 工具都需要确认。
 - **账号配置：** 字段 `profile`（默认 `default`）为每个账号提供独立的 credentials 记录 `dsh-google-workspace/<profile>` 和独立的授权文件。
 - **CLI：** `gwscli`、`gcloud`、`firebase-tools`、`analytics-mcp`、`google-ads-mcp` 单独安装；详见 [docs/INSTALL.md](docs/INSTALL.md)、[docs/OAUTH.md](docs/OAUTH.md)、[docs/MCP.md](docs/MCP.md)、[docs/STATUS.md](docs/STATUS.md)。
@@ -207,8 +207,8 @@ Google Chat API 和 Google Meet API 仅适用于 Google Workspace 账号；个�
 - 插件不保存文档副本：每次工具调用即时请求 Google API。
 - `gdoc_replace`、`gsheet_write`、`gdoc_insert`、`gslides_replace_text`、`gsheet_format` 会立即修改数据，只能通过 Google 版本历史回滚；请先确认文件 ID 或链接。
 - 撤销访问：`gws_auth action=forget` 和/或 [Google 权限页面](https://myaccount.google.com/permissions)。
-- 如果 OAuth 客户端未发布（个人项目的常见状态），Google 的 refresh token 约 7 天后失效。此时执行 `gws_auth action=forget`，再执行 `action=start`。
-- 官方 Workspace MCP（`google-gmail`、`google-drive`、`google-calendar`）只请求 `gmail.readonly`、`drive.readonly`、`calendar.readonly`；其 OAuth 客户端和令牌与原生登录分开保存。`client_secret` 和令牌不会写入 `cordis.patch.yml` 或 Git；详见 [docs/OAUTH.md](docs/OAUTH.md)。
+- 如果 OAuth 应用尚未发布（个人项目的常见情况），Google 会将 refresh token 的有效期限定为约 7 天；原生 OAuth 和 Workspace MCP 都受此限制。原生令牌失效时，请执行 `gws_auth action=forget`，再执行 `action=start`；Workspace MCP 则需要参考 [docs/OAUTH.md](docs/OAUTH.md) 重新进行离线授权。
+- 官方 Workspace MCP（`google-gmail`、`google-drive`、`google-calendar`）只请求 `gmail.readonly`、`drive.readonly`、`calendar.readonly`；其 OAuth 客户端和令牌与原生登录分开保存。`client_secret` 和令牌不会写入 `cordis.patch.yml` 或 Git；详见 [docs/OAUTH.md](docs/OAUTH.md)。 三个服务器都已保存 refresh 令牌，DSH 会自动续期。
 
 ## 如果出现问题
 

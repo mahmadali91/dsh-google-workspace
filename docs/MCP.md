@@ -102,6 +102,8 @@ DSH уже содержит `@deepseek-ai/dsh-mcp-client` и `mcp-manager` (stdi
 
 Проверено после перезагрузки `mcp-manager` и удаления временного helper: Gmail `list_labels` и `search_threads` (1 входящая цепочка при pageSize 1), Drive `list_recent_files` (2 файла при pageSize 2), Calendar `list_calendars` (4 календаря). Временный helper в установленный пакет больше не входит; npm-версия 0.10.0 не содержит helper, код нативных инструментов не менялся.
 
+**Автопереподключение (16.12.2026).** В credentials у всех трёх grants теперь есть `refresh_token` (получен отдельным offline-согласием на каждом сервере). Для проверки `expiresAt` был принудительно сдвинут в прошлое: первый же read-only вызов каждого сервера запустил штатный refresh DSH — access-токены заменились, refresh-токены сохранились. После полного выключения/включения `mcp-manager` все три сервера снова `connected`; Gmail `list_labels`, Drive `list_recent_files` и Calendar `list_calendars` ответили успешно. Redirect URI на порту 50362 при этом не использовался: обновление идёт через `grant.clientKey`, поэтому смена случайного порта DSH Desktop не мешает. Подробности и ограничение срока refresh-токена в Testing-приложении — в [OAUTH.md](OAUTH.md).
+
 Остальные серверы из списка выше (Docs, Sheets, Slides, Chat, Tasks, People) не активированы: для них потребуются отдельные OAuth-согласия с их read-only scopes и добавление redirect URI в OAuth-клиент. Нативные инструменты `dsh-google-workspace` и gwscli остаются основными, чтобы не дублировать контекст.
 
 Точная настройка: https://developers.google.com/workspace/guides/configure-mcp-servers
