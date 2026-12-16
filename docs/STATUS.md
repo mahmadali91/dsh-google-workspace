@@ -17,7 +17,8 @@
 - gwscli: вход выполнен (gwscli auth login --bundle=readonly, 17 read-only scopes). Живая read-only команда gwscli drive list_recent_files --pageSize 1 успешно вернула 1 файл. Для gwscli в проекте personal-mode-app (909260855324) включены официальные API: drivemcp, gmailmcp, docsmcp, sheetsmcp, slidesmcp, calendarmcp, chatmcp, tasksmcp, people.googleapis.com.
 - Официальные Google Workspace MCP (remote, Streamable HTTP): google-gmail, google-drive и google-calendar постоянно настроены в `mcp-manager` профиля desktop с `toolLoading: on-demand` и только read-only scopes (gmail.readonly, drive.readonly, calendar.readonly). После удаления временного helper, перезагрузки mcp-manager и плагина google_integrations_status показывает все три сервера connected, а живые вызовы после перезагрузки успешны: Gmail list_labels/search_threads, Drive list_recent_files (2 файла), Calendar list_calendars (4 календаря). Подключение сделано конфигурацией профиля и OAuth-грантами; в 0.10.0 код нативных инструментов не менялся.
 - Локализация: `locale/en.json`, `locale/ru.json`, `locale/zh.json` (название и описание для Plugin Manager), а также `README.zh.md`; версия 0.10.0 и счётчики 69/24 проверяются smoke-тестом.
-- GitHub: mahmadali91/dsh-google-workspace, ветка main — релиз 0.10.0; npm-версия 0.10.0 соответствует коду релиза. Запись в каталоге 1024Store подаётся отдельно через PR в awesome-deepseek-harness-plugins.
+- GitHub: mahmadali91/dsh-google-workspace, main — bc26d62 (тег v0.10.0); npm-версия 0.10.0 (shasum e47c711764ae3c362fbc0e5591a037d3c1fb4569) соответствует коду релиза.
+- 1024Store: добавлена запись каталога в PR #1235 (awesome-deepseek-harness-plugins) с английским и китайским описанием; PR открыт. Workflow проверки не стартует из-за политики pull_request_target (startup_failure, issue #1202), поэтому нужен manual review после исправления политики.
 
 ## Что важно знать про OAuth
 
