@@ -11,7 +11,7 @@
 
 以你的 Google 账号身份工作：一次 OAuth 登录后，智能体即可读取和编辑文件、回复邮件、安排会议并生成报告。refresh token 保存在 credentials 记录中（服务不可用时回退到权限为 0600 的文件），不会进入配置。
 
-## Google 生态系统（0.10.0）
+## Google 生态系统（0.10.1）
 
 全部功能都在本插件中，无需单独插件。
 
@@ -28,7 +28,7 @@
 从 npm 安装：
 
 ```sh
-dsh plugin add dsh-google-workspace@0.10.0
+dsh plugin add dsh-google-workspace@0.10.1
 ```
 
 也可以在界面中操作：**Plugins → Add plugin** → 输入 `dsh-google-workspace`（npm），或仓库地址 `https://github.com/mahmadali91/dsh-google-workspace`。

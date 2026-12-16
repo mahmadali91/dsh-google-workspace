@@ -11,7 +11,7 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **69 ин
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы, отвечает на письма, планирует встречи и собирает отчёты. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
 
-## Google Ecosystem (0.10.0)
+## Google Ecosystem (0.10.1)
 
 Всё находится в этом плагине, отдельный плагин не нужен.
 
@@ -28,7 +28,7 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **69 ин
 Из npm — одна команда:
 
 ```sh
-dsh plugin add dsh-google-workspace@0.10.0
+dsh plugin add dsh-google-workspace@0.10.1
 ```
 
 Или через интерфейс: **Plugins → Add plugin** → вставить `dsh-google-workspace` (npm)

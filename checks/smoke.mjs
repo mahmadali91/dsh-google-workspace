@@ -388,9 +388,9 @@ check('apply регистрирует скиллы через сервис skill
   }
 });
 
-check('локализация и версия: en/ru/zh и 0.10.0', () => {
+check('локализация и версия: en/ru/zh и 0.10.1', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.10.0');
+  assert.equal(pkg.version, '0.10.1');
   assert.equal(PACKAGE.version, pkg.version);
   assert.ok(existsSync(new URL('../README.zh.md', import.meta.url)));
   const titles = new Set();
