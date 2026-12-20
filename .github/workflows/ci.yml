@@ -37,6 +37,9 @@ jobs:
       - name: Gemini flow (Developer API key + Vertex AI OAuth, stubbed providers)
         run: node checks/gemini.flow.mjs
 
+      - name: Gemini setup form (loopback HTTP, credentials, live reload)
+        run: node checks/gemini.setup.mjs
+
       - name: Ecosystem flow (manager, safety gate, read-only, audit)
         run: node checks/ecosystem.flow.mjs
 

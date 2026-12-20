@@ -11,7 +11,7 @@
 
 以你的 Google 账号身份工作：一次 OAuth 登录后，智能体即可读取和编辑文件、回复邮件、安排会议并生成报告。refresh token 保存在 credentials 记录中（服务不可用时回退到权限为 0600 的文件），不会进入配置。
 
-## Google 生态系统（0.11.0）
+## Google 生态系统（0.12.0）
 
 全部功能都在本插件中，无需单独插件。
 
@@ -19,7 +19,7 @@
 - **官方技能：** 38 个，分为 5 个路由组（`google-cloud` 17、`google-firebase` 15、`google-ads` 3、`google-analytics` 2、`google-workspace-cli` 1）；路由技能：`google-cloud`、`google-firebase`、`google-ads`、`google-analytics`、`google-workspace-cli`。DSH 技能目录中共有 24 个技能：19 个场景/角色技能 + 5 个路由技能。
 - **MCP：** Firebase MCP 和 Google Analytics MCP（stdio）由 bundle 行连接，使用 `toolLoading: on-demand`；Google Ads MCP 需要 developer token/ADC。官方 Workspace MCP（`google-gmail`、`google-drive`、`google-calendar`）已在当前配置的 `mcp-manager` 中永久配置：Streamable HTTP、按需加载，仅使用 `gmail.readonly`、`drive.readonly`、`calendar.readonly`。其他 Workspace MCP（Docs、Sheets、Slides、Chat、Tasks、People）未启用。配置和真实调用见 [docs/MCP.md](docs/MCP.md)，OAuth 见 [docs/OAUTH.md](docs/OAUTH.md)。 三个服务器都已保存 refresh 令牌：DSH 会在 access 令牌过期时自动刷新，并在管理器重新加载后自动重连（已于 2026-12-16 验证）。
 - **安全：** `readOnly`、`confirmMutations`（通过 DSH approval，默认开启）、JSONL 日志 `auditLog`。发送邮件、删除、授权、修改文件/日历/任务以及具有变更操作的 Google MCP 工具都需要确认。
-- **同一插件中的 Gemini：** 5 个工具 `gemini_auth`、`gemini_models`、`gemini_generate`、`gemini_count_tokens`、`gemini_embed`。Developer API 使用 `geminiApiKey`（或 `GEMINI_API_KEY`）；Vertex AI 使用 `vertexProject`、`vertexLocation`（默认 `global`）以及 `gemini_auth action=start` 的独立 OAuth 授权。Vertex 只申请 `cloud-platform`、`openid` 和邮箱，不改变现有 Workspace 授权。付费的生成与 embeddings 默认由 `confirmGemini` 要求确认。详细参数见 [docs/GEMINI.md](docs/GEMINI.md)（俄语）。
+- **同一插件中的 Gemini：** 5 个工具 `gemini_auth`、`gemini_models`、`gemini_generate`、`gemini_count_tokens`、`gemini_embed`。最简单的配置方式是 `gemini_auth action=setup`：它返回一个本地页面链接，可直接填写 API 密钥和（可选的）Vertex 项目。密钥存入 DSH credentials，不显示在聊天中。Vertex AI 还需要 `gemini_auth action=start` 的独立 OAuth 授权。Vertex 只申请 `cloud-platform`、`openid` 和邮箱，不改变现有 Workspace 授权。付费的生成与 embeddings 默认由 `confirmGemini` 要求确认。详细参数见 [docs/GEMINI.md](docs/GEMINI.md)（俄语）。
 - **账号配置：** 字段 `profile`（默认 `default`）为每个账号提供独立的 credentials 记录 `dsh-google-workspace/<profile>` 和独立的授权文件。
 - **CLI：** `gwscli`、`gcloud`、`firebase-tools`、`analytics-mcp`、`google-ads-mcp` 单独安装；详见 [docs/INSTALL.md](docs/INSTALL.md)、[docs/OAUTH.md](docs/OAUTH.md)、[docs/MCP.md](docs/MCP.md)、[docs/STATUS.md](docs/STATUS.md)。
 - **本地化：** `en`、`ru`、`zh` — `locale/en.json`、`locale/ru.json`、`locale/zh.json`；中文指南见本文件。
@@ -29,7 +29,7 @@
 从 npm 安装：
 
 ```sh
-dsh plugin add dsh-google-workspace@0.11.0
+dsh plugin add dsh-google-workspace@0.12.0
 ```
 
 也可以在界面中操作：**Plugins → Add plugin** → 输入 `dsh-google-workspace`（npm），或仓库地址 `https://github.com/mahmadali91/dsh-google-workspace`。

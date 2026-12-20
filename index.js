@@ -147,7 +147,7 @@ export function apply(ctx, config) {
       'Vertex AI подключён. Закройте эту вкладку и вернитесь в DeepSeek Harness — агент проверит вход через gemini_auth action=status. ' +
       'Если это не тот аккаунт, выполните gemini_auth action=forget и войдите снова.',
   });
-  const gemini = createGemini(cfg, vertexOAuth);
+  const gemini = createGemini(cfg, vertexOAuth, ctx);
   const disposers = buildTools({ cfg, oauth, google, gemini }).map((definition) =>
     ctx.tools.register(definition),
   );
@@ -206,6 +206,7 @@ export function apply(ctx, config) {
     }
     oauth.dispose();
     vertexOAuth.dispose();
+    gemini.dispose();
     for (const dispose of disposers) {
       if (typeof dispose === 'function') dispose();
     }

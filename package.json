@@ -1,6 +1,6 @@
 {
   "name": "dsh-google-workspace",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Google Ecosystem for DeepSeek Harness: 74 tools and 24 skills — Workspace (Docs, Sheets, Slides, Drive, Gmail, Calendar, Tasks, Contacts, Forms, Chat, Meet), GA4, Search Console, Gemini (Developer API by API key + Vertex AI by OAuth), Google Integration Manager, 38 official Google Agent Skills (Cloud, Firebase, Ads, Analytics, gwscli), MCP presets (Firebase, Analytics, Ads, Workspace), safety gates and per-account profiles.",
   "type": "module",
   "main": "index.js",
@@ -79,8 +79,9 @@
   },
   "author": "mahmadali91",
   "scripts": {
-    "check": "node checks/smoke.mjs && node checks/api.flow.mjs && node checks/expanded.flow.mjs && node checks/gemini.flow.mjs && node checks/ecosystem.flow.mjs && node checks/oauth.flow.mjs",
+    "check": "node checks/smoke.mjs && node checks/api.flow.mjs && node checks/expanded.flow.mjs && node checks/gemini.flow.mjs && node checks/gemini.setup.mjs && node checks/ecosystem.flow.mjs && node checks/oauth.flow.mjs",
     "check:gemini": "node checks/gemini.flow.mjs",
+    "check:gemini-setup": "node checks/gemini.setup.mjs",
     "check:smoke": "node checks/smoke.mjs",
     "check:api": "node checks/api.flow.mjs",
     "check:expanded": "node checks/expanded.flow.mjs",

@@ -10,10 +10,10 @@
 
 ## Gemini: Developer API и Vertex AI (внутри dsh-google-workspace 0.11+)
 
-- **Developer API** не использует OAuth плагина: это API-ключ `geminiApiKey` (секретное поле настроек) или `GEMINI_API_KEY` / `GOOGLE_API_KEY`. Ключ передаётся в заголовке `x-goog-api-key`, не пишется в auditLog и редактируется в ошибках.
+- **Developer API** не использует OAuth плагина. В 0.12.0 основной способ — `gemini_auth action=setup`: локальная страница на `127.0.0.1` со случайным state сохраняет ключ в credentials `dsh-google-workspace/gemini` и сразу применяет его. Альтернативы — `GEMINI_API_KEY` / `GOOGLE_API_KEY`, config. Ключ передаётся в заголовке `x-goog-api-key`, не пишется в auditLog, не возвращается в HTML формы и редактируется в ошибках.
 - **Vertex AI** переиспользует тот же Desktop OAuth-клиент, но проходит отдельное согласие `gemini_auth action=start`. Запрашиваются только `cloud-platform`, `openid` и `userinfo.email`; ссылка Vertex не включает `include_granted_scopes` и не наследует права Workspace.
 - Грант Vertex хранится отдельно: credentials `dsh-google-workspace/vertex` (для другого `profile` — `dsh-google-workspace/<profile>-vertex`), fallback `grant.vertex.json` с правами 0600.
-- `gemini_auth action=forget` очищает только Vertex-грант; `gws_auth action=forget` — только Workspace. API-ключ удаляется в настройках/окружении вручную.
+- `gemini_auth action=forget` очищает только Vertex-грант; `gws_auth action=forget` — только Workspace. API-ключ хранится отдельно в credentials `dsh-google-workspace/gemini`; автоматического удаления ключа нет — переопределите его через `action=setup` или удалите запись/переменную окружения вручную.
 - Vertex использует проекты `vertexProject` и регион `vertexLocation`; включите `aiplatform.googleapis.com`, биллинг и роль `roles/aiplatform.user`. Подробнее — [GEMINI.md](GEMINI.md).
 
 ## gwscli

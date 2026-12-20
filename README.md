@@ -11,7 +11,7 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **74 ин
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы, отвечает на письма, планирует встречи и собирает отчёты. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
 
-## Google Ecosystem (0.11.0)
+## Google Ecosystem (0.12.0)
 
 Всё находится в этом плагине, отдельный плагин не нужен.
 
@@ -19,7 +19,7 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **74 ин
 - **Официальные навыки:** 38 в 5 router-группах (`google-cloud` 17, `google-firebase` 15, `google-ads` 3, `google-analytics` 2, `google-workspace-cli` 1); router-навыки: `google-cloud`, `google-firebase`, `google-ads`, `google-analytics`, `google-workspace-cli`. Всего в каталоге DSH 24 навыка: 19 сценариев/ролей + 5 router-навыков.
 - **MCP:** Firebase MCP и Google Analytics MCP (stdio) подключаются строками бандла с `toolLoading: on-demand`; для Google Ads MCP нужен developer token/ADC. Официальные Workspace MCP (`google-gmail`, `google-drive`, `google-calendar`) постоянно настроены в `mcp-manager` текущего профиля: Streamable HTTP, on-demand, только `gmail.readonly`, `drive.readonly`, `calendar.readonly`. Остальные Workspace MCP (Docs, Sheets, Slides, Chat, Tasks, People) не активированы. Конфигурация и живые проверки — в [docs/MCP.md](docs/MCP.md), OAuth — в [docs/OAUTH.md](docs/OAUTH.md). У всех трёх Workspace MCP есть refresh-токены: DSH сам обновляет истёкший access-токен и переподключает их после перезагрузки (проверено 16.12.2026).
 - **Безопасность:** `readOnly`, `confirmMutations` (DSH approval через `tools/pre-execute`, по умолчанию включено), журнал JSONL `auditLog`. Подтверждение требуется для отправки писем, удаления, выдачи прав, изменения файлов/календаря/задач и MCP-инструментов Google с изменяющими действиями.
-- **Gemini внутри этого же плагина:** Developer API по API-ключу и Vertex AI по OAuth — 5 инструментов `gemini_auth`, `gemini_models`, `gemini_generate`, `gemini_count_tokens`, `gemini_embed`. API-ключ хранится как секрет настроек/окружения, Vertex получает отдельный грант `cloud-platform` и не расширяет доступ Workspace. Платные вызовы по умолчанию подтверждаются `confirmGemini`.
+- **Gemini внутри этого же плагина:** Developer API по API-ключу и Vertex AI по OAuth — 5 инструментов `gemini_auth`, `gemini_models`, `gemini_generate`, `gemini_count_tokens`, `gemini_embed`. Самый простой старт — `gemini_auth action=setup`: локальная страница с полем API-ключа и ссылкой на AI Studio. Ключ хранится в credentials `dsh-google-workspace/gemini`; Vertex получает отдельный грант `cloud-platform` и не расширяет доступ Workspace. Платные вызовы по умолчанию подтверждаются `confirmGemini`.
 - **Профили аккаунтов:** поле `profile` (по умолчанию `default`) — отдельные записи credentials `dsh-google-workspace/<profile>` и отдельный файл гранта.
 - **CLI:** `gwscli`, `gcloud`, `firebase-tools`, `analytics-mcp`, `google-ads-mcp` устанавливаются отдельно; см. [docs/INSTALL.md](docs/INSTALL.md), [docs/OAUTH.md](docs/OAUTH.md), [docs/MCP.md](docs/MCP.md), [docs/STATUS.md](docs/STATUS.md).
 - **Локализация:** `en`, `ru`, `zh` — `locale/en.json`, `locale/ru.json`, `locale/zh.json`; китайское руководство — [README.zh.md](README.zh.md).
@@ -29,7 +29,7 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **74 ин
 Из npm — одна команда:
 
 ```sh
-dsh plugin add dsh-google-workspace@0.11.0
+dsh plugin add dsh-google-workspace@0.12.0
 ```
 
 Или через интерфейс: **Plugins → Add plugin** → вставить `dsh-google-workspace` (npm)
@@ -58,7 +58,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
 
 Для нативных инструментов этого раздела нужен Desktop-клиент. Официальные remote Workspace MCP используют отдельный **Web application** OAuth-клиент с пометкой «Use this client for an AI-powered agent» и свои read-only scopes — см. [docs/OAUTH.md](docs/OAUTH.md) и [docs/INSTALL.md](docs/INSTALL.md).
 
-Для **Gemini Developer API** отдельный Google Cloud OAuth не нужен: получите API-ключ в [Google AI Studio](https://aistudio.google.com/apikey) и впишите его в секретное поле `geminiApiKey` (или задайте `GEMINI_API_KEY`). Для **Vertex AI** включите Vertex AI API (`aiplatform.googleapis.com`) и биллинг; используется тот же OAuth-клиент, но отдельное согласие `gemini_auth action=start` с `cloud-platform`, проект `vertexProject` и регион `vertexLocation`. Подробно — в [docs/GEMINI.md](docs/GEMINI.md).
+Для **Gemini Developer API** отдельный Google Cloud OAuth не нужен: получите API-ключ в [Google AI Studio](https://aistudio.google.com/apikey) и выполните `gemini_auth action=setup` — он выдаст ссылку на простую локальную страницу, куда вставить ключ (альтернатива — `GEMINI_API_KEY`). Для **Vertex AI** включите Vertex AI API (`aiplatform.googleapis.com`) и биллинг; используется тот же OAuth-клиент, но отдельное согласие `gemini_auth action=start` с `cloud-platform`, проект `vertexProject` и регион `vertexLocation`. Подробно — в [docs/GEMINI.md](docs/GEMINI.md).
 
 ### Ключи и вход
 
@@ -103,11 +103,11 @@ Google Chat API и Google Meet API доступны только аккаунт�
 
 Оба варианта работают через одни и те же инструменты; отдельный плагин не нужен.
 
-- **Gemini Developer API (Google AI Studio):** получите API-ключ, вставьте его в секретное поле `geminiApiKey` в настройках Google Workspace или задайте переменную `GEMINI_API_KEY` (`GOOGLE_API_KEY` тоже поддерживается). Ключ уходит только в заголовке `x-goog-api-key`, не пишется в auditLog и вырезается из текстов ошибок. Если ключ задан, `provider=auto` выбирает Developer API.
-- **Vertex AI (Google Cloud):** укажите `vertexProject` (ID проекта; можно `GOOGLE_CLOUD_PROJECT`) и при необходимости `vertexLocation` (по умолчанию `global`, например `us-central1`). В проекте включите `aiplatform.googleapis.com`, биллинг и роль `roles/aiplatform.user`. Выполните `gemini_auth action=start`, откройте ссылку и подтвердите отдельное согласие. Грант хранится отдельно: credentials `dsh-google-workspace/vertex` или файл `grant.vertex.json`; он запрашивает только `cloud-platform`, `openid` и e-mail и не расширяет существующий доступ Workspace. `gemini_auth action=forget` удаляет только грант Vertex, API-ключ остаётся.
+- **Gemini Developer API (Google AI Studio) — самый простой путь:** вызовите `gemini_auth action=setup`. Плагин выдаст ссылку на локальную страницу (только `127.0.0.1`), где есть прямая ссылка **Google AI Studio → API keys** и поле для ключа. Вставьте ключ и нажмите «Сохранить»: он запишется в DSH credentials `dsh-google-workspace/gemini` и сразу станет активным, без перезапуска и без поиска полей в настройках. Страница не показывает сохранённый ключ и не возвращает его в ответе. Альтернатива: переменная `GEMINI_API_KEY` / `GOOGLE_API_KEY`. В DSH Desktop 0.3.0-rc.4 поля `Config` нашего плагина в карточке не отображаются, поэтому `action=setup` — рекомендуемый способ. Ключ уходит только в заголовке `x-goog-api-key`, не пишется в auditLog и вырезается из текстов ошибок.
+- **Vertex AI (Google Cloud):** в той же локальной форме `gemini_auth action=setup` укажите **ID проекта** (`vertexProject`) и при необходимости регион (`vertexLocation`, по умолчанию `global`, например `us-central1`). Поле ключа при повторном открытии можно оставить пустым — сохранённый ключ не изменится. В проекте включите `aiplatform.googleapis.com`, биллинг и роль `roles/aiplatform.user`. Затем выполните `gemini_auth action=start`, откройте ссылку и подтвердите отдельное согласие. Грант хранится отдельно: credentials `dsh-google-workspace/vertex` или файл `grant.vertex.json`; он запрашивает только `cloud-platform`, `openid` и e-mail и не расширяет существующий доступ Workspace. `gemini_auth action=forget` удаляет только грант Vertex, API-ключ остаётся. Альтернатива — переменные `GOOGLE_CLOUD_PROJECT` / `vertexProject`.
 - **Явный выбор провайдера:** передайте `provider: "developer"` или `provider: "vertex"` в `gemini_models`, `gemini_generate`, `gemini_count_tokens`, `gemini_embed`. Без `provider` при наличии ключа используется Developer API, иначе Vertex AI (если ключа нет, а проект задан). Статус — `gemini_auth action=status`.
 - **Стоимость и лимиты:** `gemini_generate` и `gemini_embed` — платные операции. По умолчанию `confirmGemini: true` просит подтверждение DSH; `readOnly` по-прежнему запрещает только изменяющие операции с данными Google. Лимит ответа задаётся `maxOutputTokens` параметром вызова или `geminiMaxOutputTokens` (по умолчанию 2048). Embeddings по умолчанию сжимаются до 768 измерений; за вызов можно передать до 8 текстов, для Vertex каждый текст отправляется отдельным `predict` (так требует `gemini-embedding-001`).
-- **Настройка и проверка:** `gemini_auth action=status` → `gemini_models` → `gemini_generate`. Подробные примеры, форматы JSON-схемы и ответов — в [docs/GEMINI.md](docs/GEMINI.md).
+- **Настройка и проверка:** `gemini_auth action=setup` (если ещё не настроено) → `gemini_auth action=status` → `gemini_models` → `gemini_generate`. Подробные примеры, форматы JSON-схемы и ответов — в [docs/GEMINI.md](docs/GEMINI.md).
 
 ## Инструменты (74)
 
@@ -195,7 +195,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
 
 | Инструмент | Что делает |
 |---|---|
-| `gemini_auth` | `status` — настроены ли API-ключ и Vertex (проект, регион, вход, scopes); `start` — отдельная OAuth-ссылка Vertex AI; `forget` — удалить только грант Vertex |
+| `gemini_auth` | `setup` — локальная страница для API-ключа и проекта; `status` — настроены ли Developer API и Vertex; `start` — отдельная OAuth-ссылка Vertex AI; `forget` — удалить только грант Vertex |
 | `gemini_models` | Список Gemini-моделей Developer API или publisher-моделей Vertex; `provider`, `pageSize`, `pageToken` |
 | `gemini_generate` | `generateContent`: `prompt` или `contents`, `system`, `temperature`, `maxOutputTokens`, `jsonSchema` (JSON Schema → `responseMimeType` + `responseJsonSchema`); возвращает `text`, `json`, `finishReason`, `usage` |
 | `gemini_count_tokens` | `countTokens` для `prompt` или `contents` до платной генерации |
@@ -234,7 +234,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
 | `port` | `53682` | Начальный loopback-порт для входа (10 попыток) |
 | `scopes` | `DEFAULT_SCOPES` — все сервисы (см. `lib/config.js`) | Запрашиваемые разрешения (задаётся через config) |
 | `tokenFile` | `~/.dsh/google-workspace/grant.json` | Файл доступа, если сервис credentials недоступен |
-| `geminiApiKey` | env `GEMINI_API_KEY` / `GOOGLE_API_KEY` | Секретный API-ключ Gemini Developer API из Google AI Studio |
+| `geminiApiKey` | credentials `dsh-google-workspace/gemini` (или env `GEMINI_API_KEY` / `GOOGLE_API_KEY`) | API-ключ Developer API; проще всего сохранить через `gemini_auth action=setup` |
 | `geminiModel` | `gemini-2.5-flash` | Модель генерации по умолчанию; можно переопределить аргументом `model` |
 | `geminiEmbedModel` | `gemini-embedding-001` | Модель embeddings по умолчанию |
 | `vertexProject` | env `GOOGLE_CLOUD_PROJECT` / `GCLOUD_PROJECT` | ID проекта Google Cloud для Vertex AI |
@@ -268,7 +268,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
 - Gmail-вложения ограничены 24 МБ на письмо; файлы больше не принимаются. Письма отправляются обычным текстом (UTF-8).
 - Плагин не хранит копии документов: каждый инструмент делает запрос к Google API в момент вызова.
 - `gdoc_replace`, `gsheet_write`, `gdoc_insert`, `gslides_replace_text` и `gsheet_format` меняют данные сразу; откат возможен только через историю версий Google. Поэтому агент должен сначала сверить id или ссылку с нужным файлом.
-- **Gemini Developer API:** API-ключ хранится как секретное поле настроек `geminiApiKey` или в переменной окружения, но не в auditLog. Он передаётся только в заголовке `x-goog-api-key`; плагин вырезает ключ и Bearer-токены из текстов ошибок. В журнал попадает усечённый `prompt`/`contents` (как аргументы других инструментов), поэтому не передавайте в Gemini секреты, если не хотите их видеть в auditLog.
+- **Gemini Developer API:** API-ключ вводится на локальной странице `gemini_auth action=setup` (loopback `127.0.0.1`, случайный state, CSP, без возврата ключа в HTML) и хранится в DSH credentials `dsh-google-workspace/gemini`, а не в обычном `cordis.patch.yml` и не в auditLog. Альтернатива — переменная окружения. Он передаётся только в заголовке `x-goog-api-key`; плагин вырезает ключ и Bearer-токены из текстов ошибок. В журнал попадает усечённый `prompt`/`contents` (как аргументы других инструментов), поэтому не передавайте в Gemini секреты, если не хотите их видеть в auditLog.
 - **Vertex AI:** отдельный OAuth-грант запрашивает `cloud-platform`, `openid` и `userinfo.email` и хранится в credentials `dsh-google-workspace/vertex` (fallback — `grant.vertex.json`, 0600). Он не входит в `DEFAULT_SCOPES` и не расширяет доступ Workspace; отзыв — `gemini_auth action=forget` или страница разрешений Google. Для отзыва только Workspace используйте `gws_auth action=forget`.
 - **Стоимость:** `gemini_generate` и `gemini_embed` передают данные в Google AI Studio или Vertex AI и расходуют квоту/биллинг. По умолчанию включено подтверждение `confirmGemini`; `readOnly` и `confirmMutations` относятся к изменениям данных Google и платные Gemini-запросы не блокируют. Ответы не стримингуются и не сохраняются плагином, кроме усечённого входа в auditLog и самого ответа в истории DSH.
 - Отзыв доступа: `gws_auth` с `action=forget` и/или страница [разрешений Google](https://myaccount.google.com/permissions).
@@ -286,7 +286,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
 | 403 в Chat/Meet | Нужен аккаунт Google Workspace и включённый Google Chat API или Google Meet API в проекте |
 | 404 | Неверный id, чужой файл или это другой тип файла — найдите файл через `gdrive_search` |
 | `invalid_grant` / доступ перестал работать | `gws_auth action=forget`, затем `action=start` |
-| Gemini пишет «не настроен» | Укажите `geminiApiKey` (Developer API) или `vertexProject` и выполните `gemini_auth action=start`; проверьте `gemini_auth action=status` |
+| Gemini пишет «не настроен» | Выполните `gemini_auth action=setup`, вставьте API-ключ (и при желании ID проекта Vertex), затем проверьте `gemini_auth action=status` |
 | Vertex 403 или `API not enabled` | Включите `aiplatform.googleapis.com` и биллинг, дайте роли `roles/aiplatform.user`, проверьте `vertexProject`/`vertexLocation`; затем `gemini_auth action=start` |
 | Gemini 401/400 «ключ не принят» | Проверьте `geminiApiKey` и ограничения ключа в Google AI Studio; для Vertex выполните `gemini_auth action=forget`, затем `action=start` |
 | Gemini 404 «модель не найдена» | Возьмите id из `gemini_models` для нужного `provider`; для Vertex проверьте регион |
@@ -297,11 +297,12 @@ Google Chat API и Google Meet API доступны только аккаунт�
 ## Разработка
 
 ```sh
-npm run check            # все проверки: смоук, API, расширенный поток, Gemini/Vertex, экосистема, OAuth
+npm run check            # все проверки: смоук, API, расширенный поток, Gemini/Vertex, форма настройки, экосистема, OAuth
 npm run check:smoke      # конфигурация, OAuth-ссылка, разбор документов, схемы, скиллы
 npm run check:api        # исходные 27 инструментов на заглушке Google API
 npm run check:expanded   # инструменты 0.4–0.6 и скиллы на заглушке Google API
 npm run check:gemini     # Gemini Developer API по ключу и Vertex AI по отдельному OAuth — на заглушке
+npm run check:gemini-setup # локальная форма настройки: HTTP, валидация, credentials, немедленное применение
 npm run check:ecosystem  # менеджер, реестр, read-only/подтверждения/аудит
 npm run check:oauth      # ссылка → редирект → обмен → хранение → refresh → forget
 ```
@@ -312,9 +313,10 @@ npm run check:oauth      # ссылка → редирект → обмен → 
   `lib/store.js` — хранение доступа; `lib/text.js` — разбор документов Docs; `lib/gmail.js` — разбор писем и вложений.
 - `lib/services/*.js` — определения инструментов по сервисам: gmail, calendar, tasks, drive, sheets, docs, slides, forms, chat, meet, contacts, analytics, gemini; `lib/tools.js` собирает их вместе и регистрирует `gws_auth` и `gemini_auth`.
 - `checks/gemini.flow.mjs` проверяет оба провайдера на подменённом API: заголовки авторизации, тела запросов, JSON-схему, embeddings, подтверждения, отдельный OAuth и отсутствие ключа в ошибках.
+- `checks/gemini.setup.mjs` поднимает настоящий loopback-сервер формы `gemini_auth action=setup` и проверяет валидацию, сохранение ключа и проекта в credentials, немедленное применение без перезапуска, сохранение старого ключа при пустом поле и чтение после пересоздания сервиса.
 - `lib/skills.js` и `skills/<имя>/SKILL.md` — сценарии и роли; они регистрируются в сервисе `skills` хоста напрямую (`ctx.skills.register`), а плагин объявляет `inject = ['tools', 'skills']` — так же, как `dsh-remotion` и другие DSH-плагины с навыками.
 - Новый инструмент = метод в соответствующем `lib/services/<сервис>.js` (+ адрес в `lib/google.js`, если нужен новый запрос) + строка в наборе проверок `checks/expanded.flow.mjs`; схемы параметров проверяет отдельная проверка на поддерживаемое подмножество JSON Schema.
-- CI (GitHub Actions) гоняет все шесть наборов на Node 20 и 22 при каждом push и pull request.
+- CI (GitHub Actions) гоняет все семь наборов на Node 20 и 22 при каждом push и pull request.
 
 ## Ограничения
 
