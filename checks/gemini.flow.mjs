@@ -51,18 +51,18 @@ globalThis.fetch = async (url, init = {}) => {
     assert.equal(headers.authorization, undefined);
     if (parsed.pathname === '/v1beta/models' && method === 'GET') return response({
       models: [
-        { name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent', 'countTokens'], inputTokenLimit: 1048576, outputTokenLimit: 65536 },
+        { name: 'models/gemini-3.5-flash-lite', displayName: 'Gemini 3.5 Flash-Lite', supportedGenerationMethods: ['generateContent', 'countTokens'], inputTokenLimit: 1048576, outputTokenLimit: 65536 },
         { name: 'models/gemini-embedding-001', displayName: 'Gemini Embedding 001', supportedGenerationMethods: ['embedContent', 'batchEmbedContents'] },
         { name: 'models/gemma-3-27b-it', displayName: 'Gemma', supportedGenerationMethods: ['generateContent'] },
       ],
       nextPageToken: 'dev-next',
     });
-    if (parsed.pathname === '/v1beta/models/gemini-2.5-flash:generateContent' && method === 'POST') return response({
+    if (parsed.pathname === '/v1beta/models/gemini-3.5-flash-lite:generateContent' && method === 'POST') return response({
       candidates: [{ content: { role: 'model', parts: [{ text: 'скрытая мысль', thought: true }, { text: '{"answer":"ok"}' }] }, finishReason: 'STOP' }],
       usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 4, totalTokenCount: 14, thoughtsTokenCount: 2 },
-      modelVersion: 'gemini-2.5-flash-001', responseId: 'resp-dev-1',
+      modelVersion: 'gemini-3.5-flash-lite-001', responseId: 'resp-dev-1',
     });
-    if (parsed.pathname === '/v1beta/models/gemini-2.5-flash:countTokens' && method === 'POST') return response({ totalTokens: 123, cachedContentTokenCount: 7 });
+    if (parsed.pathname === '/v1beta/models/gemini-3.5-flash-lite:countTokens' && method === 'POST') return response({ totalTokens: 123, cachedContentTokenCount: 7 });
     if (parsed.pathname === '/v1beta/models/gemini-embedding-001:batchEmbedContents' && method === 'POST') return response({
       embeddings: [{ values: [0.1, 0.2, 0.3, 0.4] }, { values: [0.5, 0.6, 0.7, 0.8] }],
       usageMetadata: { promptTokenCount: 6 },
@@ -74,18 +74,18 @@ globalThis.fetch = async (url, init = {}) => {
     assert.equal(headers['x-goog-api-key'], undefined, 'Vertex AI не должен получать Gemini API key');
     if (parsed.pathname === '/v1beta1/publishers/google/models' && method === 'GET') return response({
       publisherModels: [
-        { name: 'publishers/google/models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', versionId: '001', supportedActions: ['generateContent', 'countTokens'] },
+        { name: 'publishers/google/models/gemini-3.5-flash-lite', displayName: 'Gemini 3.5 Flash-Lite', versionId: '001', supportedActions: ['generateContent', 'countTokens'] },
         { name: 'publishers/google/models/gemini-embedding-001', displayName: 'Gemini Embedding 001', versionId: '001' },
         { name: 'publishers/google/models/gemma-3-27b-it', displayName: 'Gemma', versionId: '001' },
       ],
       nextPageToken: 'vertex-next',
     });
-    if (parsed.pathname === '/v1/projects/test-proj/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent' && method === 'POST') return response({
+    if (parsed.pathname === '/v1/projects/test-proj/locations/us-central1/publishers/google/models/gemini-3.5-flash-lite:generateContent' && method === 'POST') return response({
       candidates: [{ content: { role: 'model', parts: [{ text: 'Ответ Vertex' }] }, finishReason: 'STOP' }],
       usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 2, totalTokenCount: 7 },
-      modelVersion: 'gemini-2.5-flash-001', responseId: 'resp-vertex-1',
+      modelVersion: 'gemini-3.5-flash-lite-001', responseId: 'resp-vertex-1',
     });
-    if (parsed.pathname === '/v1/projects/test-proj/locations/us-central1/publishers/google/models/gemini-2.5-flash:countTokens' && method === 'POST') return response({ totalTokens: 321 });
+    if (parsed.pathname === '/v1/projects/test-proj/locations/us-central1/publishers/google/models/gemini-3.5-flash-lite:countTokens' && method === 'POST') return response({ totalTokens: 321 });
     if (parsed.pathname.endsWith('/publishers/google/models/gemini-embedding-001:predict') && method === 'POST') {
       const text = captured[captured.length - 1].body.instances[0].content;
       return response({ predictions: [{ embeddings: { values: text === 'A' ? [0.1, 0.2, 0.3, 0.4] : [0.5, 0.6, 0.7, 0.8], statistics: { token_count: 3, truncated: false } } }] });
@@ -155,7 +155,7 @@ assert.match(registered.get('gemini_auth').output.render({}, status)[0].text, /�
 const devModels = await run('gemini_models', {});
 assert.equal(devModels.provider, 'developer');
 assert.equal(devModels.count, 2);
-assert.deepEqual(devModels.models.map((m) => m.id), ['gemini-2.5-flash', 'gemini-embedding-001']);
+assert.deepEqual(devModels.models.map((m) => m.id), ['gemini-3.5-flash-lite', 'gemini-embedding-001']);
 assert.equal(devModels.nextPageToken, 'dev-next');
 assert.equal(devModels.models[0].methods.includes('generateContent'), true);
 assert.equal(last().query.get('pageSize'), '50');
@@ -166,12 +166,12 @@ assert.equal(devNext.count, 2);
 const vertexModels = await run('gemini_models', { provider: 'vertex', pageSize: 2, pageToken: 'vp1' });
 assert.equal(vertexModels.provider, 'vertex');
 assert.equal(vertexModels.count, 2);
-assert.deepEqual(vertexModels.models.map((m) => m.id), ['gemini-2.5-flash', 'gemini-embedding-001']);
+assert.deepEqual(vertexModels.models.map((m) => m.id), ['gemini-3.5-flash-lite', 'gemini-embedding-001']);
 assert.equal(vertexModels.nextPageToken, 'vertex-next');
 assert.equal(last().origin, 'https://us-central1-aiplatform.googleapis.com');
 assert.equal(last().headers['x-goog-user-project'], 'test-proj');
 assert.equal(last().query.get('pageToken'), 'vp1');
-assert.match(registered.get('gemini_models').output.render({}, vertexModels)[0].text, /gemini-2\.5-flash/);
+assert.match(registered.get('gemini_models').output.render({}, vertexModels)[0].text, /gemini-3\.5-flash-lite/);
 
 // ===== Генерация Developer: ключ, промпт, system, JSON-схема =====
 const devGen = await run('gemini_generate', {
@@ -180,7 +180,7 @@ const devGen = await run('gemini_generate', {
 });
 const devBody = last().body;
 assert.equal(last().origin, 'https://generativelanguage.googleapis.com');
-assert.equal(last().path, '/v1beta/models/gemini-2.5-flash:generateContent');
+assert.equal(last().path, '/v1beta/models/gemini-3.5-flash-lite:generateContent');
 assert.equal(devBody.contents[0].role, 'user');
 assert.equal(devBody.contents[0].parts[0].text, 'Привет, Gemini');
 assert.equal(devBody.systemInstruction.parts[0].text, 'Отвечай JSON');
@@ -194,7 +194,7 @@ assert.deepEqual(devGen.json, { answer: 'ok' });
 assert.equal(devGen.finishReason, 'STOP');
 assert.equal(devGen.usage.totalTokenCount, 14);
 assert.equal(devGen.usage.thoughtsTokenCount, 2);
-assert.equal(devGen.modelVersion, 'gemini-2.5-flash-001');
+assert.equal(devGen.modelVersion, 'gemini-3.5-flash-lite-001');
 assert.match(registered.get('gemini_generate').output.render({}, devGen)[0].text, /"answer":"ok"/);
 assert.match(registered.get('gemini_generate').output.render({}, devGen)[0].text, /Gemini: developer/);
 
@@ -203,7 +203,7 @@ assert.match(registered.get('gemini_generate').output.render({}, devGen)[0].text
 // ===== Генерация Vertex: Bearer-токен, project/location/model, raw contents =====
 const vertexGen = await run('gemini_generate', { provider: 'vertex', prompt: 'Ответь по-русски' });
 assert.equal(last().origin, 'https://us-central1-aiplatform.googleapis.com');
-assert.equal(last().path, '/v1/projects/test-proj/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent');
+assert.equal(last().path, '/v1/projects/test-proj/locations/us-central1/publishers/google/models/gemini-3.5-flash-lite:generateContent');
 assert.equal(last().headers.authorization, 'Bearer vertex-access-token');
 assert.equal(last().headers['x-goog-api-key'], undefined);
 assert.equal(last().body.contents[0].parts[0].text, 'Ответь по-русски');
@@ -231,7 +231,7 @@ const devTokens = await run('gemini_count_tokens', { prompt: 'Сколько т�
 assert.equal(devTokens.provider, 'developer');
 assert.equal(devTokens.totalTokens, 123);
 assert.equal(devTokens.cachedContentTokenCount, 7);
-assert.equal(last().path, '/v1beta/models/gemini-2.5-flash:countTokens');
+assert.equal(last().path, '/v1beta/models/gemini-3.5-flash-lite:countTokens');
 assert.equal(last().body.contents[0].parts[0].text, 'Сколько токенов?');
 const vertexTokens = await run('gemini_count_tokens', { provider: 'vertex', prompt: 'Сколько токенов?' });
 assert.equal(vertexTokens.provider, 'vertex');

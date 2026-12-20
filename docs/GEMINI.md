@@ -1,6 +1,6 @@
 # Gemini внутри dsh-google-workspace
 
-В плагине **два пути доступа к Gemini** и одни и те же пять инструментов. Отдельный плагин ставить не нужно; всё входит в `dsh-google-workspace` 0.12.0+.
+В плагине **два пути доступа к Gemini** и одни и те же пять инструментов. Отдельный плагин ставить не нужно; всё входит в `dsh-google-workspace` 0.12.1+.
 
 | | Gemini Developer API | Vertex AI |
 |---|---|---|
@@ -19,7 +19,7 @@
 2. На странице нажмите **«Открыть Google AI Studio → API keys»** (прямая ссылка: https://aistudio.google.com/apikey), войдите в Google и нажмите **Create API key**. Если нужно, создайте новый проект. Скопируйте ключ.
 3. Вернитесь на локальную страницу, вставьте ключ в поле **API-ключ Gemini Developer API** и нажмите **«Сохранить настройки Gemini»**. Поле ID проекта можно оставить пустым.
 4. Ключ сохраняется в DSH credentials `dsh-google-workspace/gemini` и применяется сразу, без перезапуска. Страница его больше не показывает и не возвращает в ответе.
-5. Выберите модель (необязательно): `geminiModel`, по умолчанию `gemini-2.5-flash`; её можно переопределить аргументом `model` у `gemini_generate`/`gemini_embed`. Актуальные для вашего ключа id покажет `gemini_models`.
+5. Выберите модель (необязательно): `geminiModel`, по умолчанию `gemini-3.5-flash-lite`; её можно переопределить аргументом `model` у `gemini_generate`/`gemini_embed`. Старая `gemini-2.5-flash` может быть недоступна новым ключам (Google отвечает 404 «no longer available to new users»). Актуальные для вашего ключа id покажет `gemini_models`.
 6. Проверьте: `gemini_auth action=status` → `gemini_models` → `gemini_generate`.
 
 Альтернатива для опытных: переменная окружения `GEMINI_API_KEY` или `GOOGLE_API_KEY` (нужен перезапуск DSH). Не вставляйте ключ в чат, в `cordis.patch.yml` или в Git. Если страница настройки осталась открытой, её сервер автоматически закрывается через `authWaitMin` минут или после сохранения.

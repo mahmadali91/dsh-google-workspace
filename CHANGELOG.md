@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.12.1] — 2026-12-20
+
+### Актуальная модель Gemini по умолчанию и живая проверка после смены региона
+
+- После переключения интернет-выхода на Нидерланды живые запросы через `dsh-google-workspace` прошли: `gemini_models` вернул 61 модель Developer API; `gemini_count_tokens` для `gemini-3.5-flash-lite` вернул 9 токенов; `gemini_generate` на `gemini-3.5-flash-lite` вернул осмысленный ответ на русском, `finishReason: STOP`, usage 20+22=42 токена.
+- Обнаружено, что прежняя модель по умолчанию `gemini-2.5-flash` отклоняется Google для новых пользователей: HTTP 404 «This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite». Модель по умолчанию `DEFAULT_GEMINI_MODEL` заменена на **`gemini-3.5-flash-lite`**; подсказка/описание поля и документация обновлены.
+- Тестовые заглушки `checks/gemini.flow.mjs` используют новый id по умолчанию. Все семь наборов `npm run check` проходят, версия 0.12.1 синхронизирована в package/manifest/локалях/smoke/ecosystem.
+- Дополнительно проверена попытка вызвать `gemini-4-hydrogen` через наш `generateContent`: Google ответил временной ошибкой 503 «high demand»; `countTokens` для этой модели прошёл. Это ограничение доступности модели у провайдера, а не ошибка плагина; Interactions API в плагин не добавлялся.
+- Живой вызов выполнен с разрешения пользователя через DSH approval; API-ключ хранится только в DSH credentials и в этой записи не раскрывается.
 ## [0.12.0] — 2026-12-20
 
 ### Простая настройка Gemini без поиска полей в интерфейсе DSH

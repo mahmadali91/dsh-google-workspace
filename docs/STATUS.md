@@ -1,8 +1,17 @@
-# Состояние Google Ecosystem (2026-12-20, dsh-google-workspace 0.12.0)
+# Состояние Google Ecosystem (2026-12-20, dsh-google-workspace 0.12.1)
 
 Всё реализовано в одном плагине dsh-google-workspace. Отдельный плагин dsh-google-integrations не используется: удалён из профиля и локальной папки; его прежний GitHub-репозиторий архивирован (удаление недоступно без scope delete_repo).
 
-## 0.12.0 — простая локальная настройка Gemini
+## 0.12.1 — живая проверка Gemini и актуальная модель по умолчанию
+
+- Пользователь сохранил новый API-ключ через `gemini_auth action=setup`; `gemini_auth action=status` показывает `apiKeyConfigured: true`, `defaultProvider: developer`.
+- После смены сетевого региона (интернет-выход теперь NL, Амстердам) `gemini_models` успешно вернул 61 модель Developer API. `gemini_count_tokens` для `gemini-3.5-flash-lite` и `gemini-4-hydrogen` и `gemini-4-carbon` прошёл.
+- Живой `gemini_generate` на `gemini-3.5-flash-lite` (с подтверждением DSH) успешно вернул: «Искусственный интеллект — это способность компьютерных систем выполнять задачи, обычно требующие человеческого интеллекта.» `finishReason: STOP`, usage prompt20/candidates22/total42. Это подтверждает, что сохранённый ключ, плагин 0.12.0 и сетевой путь Developer API работают в поддерживаемом регионе.
+- **Исправлено в 0.12.1:** прежняя модель по умолчанию `gemini-2.5-flash` получила от Google 404 «no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite». `DEFAULT_GEMINI_MODEL` заменена на `gemini-3.5-flash-lite`, документация и тестовые заглушки обновлены. Все семь наборов проверок проходят, версия 0.12.1.
+- Попытка `generateContent` на `gemini-4-hydrogen` (модель из примера пользователя) вернула 503 «currently experiencing high demand»; `countTokens` для неё проходил. Это временная доступность модели у Google; поддержка Interactions API в 0.12.1 не добавлялась.
+- Vertex AI пока не настроен: OAuth-грант и проект не создавались, проверен только Developer API.
+
+## История: 0.12.0 — простая локальная настройка Gemini
 
 - Практическая проверка DSH Desktop 0.3.0-rc.4: поля `Config` нашего плагина в карточке Plugins и окне Settings не отображаются. Пользователь не мог найти `geminiApiKey`/`vertexProject`; это была ошибка инструкций 0.11.0, а не пользователя.
 - Добавлено действие `gemini_auth action=setup`: временный HTTP-сервер только на `127.0.0.1` со случайным state, CSP и страницей на русском. На странице прямая ссылка на AI Studio → API keys, поле API-ключа (парольное, не показывается повторно), необязательные ID проекта и регион Vertex.

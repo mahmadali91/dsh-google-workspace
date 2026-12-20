@@ -86,7 +86,7 @@ export const Config = supportsVolatile(Schema)
       clientFile: textField('Путь к JSON-ключу OAuth-клиента вместо пары clientId/clientSecret').volatile(),
       tokenFile: textField('Файл для хранения доступа, если сервис credentials недоступен').volatile(),
       geminiApiKey: textField('Gemini Developer API: API-ключ из Google AI Studio (секрет; можно задать GEMINI_API_KEY в окружении)', true).volatile(),
-      geminiModel: textField('Модель Gemini для генерации по умолчанию (id из gemini_models; по умолчанию gemini-2.5-flash)').volatile(),
+      geminiModel: textField('Модель Gemini для генерации по умолчанию (id из gemini_models; по умолчанию gemini-3.5-flash-lite)').volatile(),
       geminiEmbedModel: textField('Модель embeddings по умолчанию (по умолчанию gemini-embedding-001)').volatile(),
       vertexProject: textField('Vertex AI: ID проекта Google Cloud (можно задать GOOGLE_CLOUD_PROJECT)').volatile(),
       vertexLocation: textField('Vertex AI: регион, например global или us-central1 (по умолчанию global)').volatile(),

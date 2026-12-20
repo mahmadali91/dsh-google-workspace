@@ -11,7 +11,7 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **74 ин
 
 Работает от имени вашего аккаунта Google: один раз входите через OAuth, дальше агент читает и правит файлы, отвечает на письма, планирует встречи и собирает отчёты. Refresh-токен хранится как запись credentials (а если сервис недоступен — в файле с правами 0600), в конфигурацию он не попадает.
 
-## Google Ecosystem (0.12.0)
+## Google Ecosystem (0.12.1)
 
 Всё находится в этом плагине, отдельный плагин не нужен.
 
@@ -29,7 +29,7 @@ Google Ecosystem для DeepSeek Harness в одном плагине: **74 ин
 Из npm — одна команда:
 
 ```sh
-dsh plugin add dsh-google-workspace@0.12.0
+dsh plugin add dsh-google-workspace@0.12.1
 ```
 
 Или через интерфейс: **Plugins → Add plugin** → вставить `dsh-google-workspace` (npm)
@@ -235,7 +235,7 @@ Google Chat API и Google Meet API доступны только аккаунт�
 | `scopes` | `DEFAULT_SCOPES` — все сервисы (см. `lib/config.js`) | Запрашиваемые разрешения (задаётся через config) |
 | `tokenFile` | `~/.dsh/google-workspace/grant.json` | Файл доступа, если сервис credentials недоступен |
 | `geminiApiKey` | credentials `dsh-google-workspace/gemini` (или env `GEMINI_API_KEY` / `GOOGLE_API_KEY`) | API-ключ Developer API; проще всего сохранить через `gemini_auth action=setup` |
-| `geminiModel` | `gemini-2.5-flash` | Модель генерации по умолчанию; можно переопределить аргументом `model` |
+| `geminiModel` | `gemini-3.5-flash-lite` | Модель генерации по умолчанию (проверена живым вызовом); можно переопределить аргументом `model` |
 | `geminiEmbedModel` | `gemini-embedding-001` | Модель embeddings по умолчанию |
 | `vertexProject` | env `GOOGLE_CLOUD_PROJECT` / `GCLOUD_PROJECT` | ID проекта Google Cloud для Vertex AI |
 | `vertexLocation` | `global` (env `GOOGLE_CLOUD_LOCATION`) | Регион Vertex AI, например `us-central1` |
