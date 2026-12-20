@@ -13,6 +13,7 @@ import { resolveConfig } from './lib/config.js';
 import { createStore } from './lib/store.js';
 import { createOAuth } from './lib/oauth.js';
 import { createGoogle } from './lib/google.js';
+import { createGemini, VERTEX_SCOPES } from './lib/gemini.js';
 import { buildTools } from './lib/tools.js';
 import { buildEcosystemTools } from './lib/integrations.js';
 import { classifyGoogleTool, sanitizeArgs } from './lib/safety.js';
@@ -84,6 +85,11 @@ export const Config = supportsVolatile(Schema)
       clientSecret: textField('OAuth client secret из Google Cloud', true).volatile(),
       clientFile: textField('Путь к JSON-ключу OAuth-клиента вместо пары clientId/clientSecret').volatile(),
       tokenFile: textField('Файл для хранения доступа, если сервис credentials недоступен').volatile(),
+      geminiApiKey: textField('Gemini Developer API: API-ключ из Google AI Studio (секрет; можно задать GEMINI_API_KEY в окружении)', true).volatile(),
+      geminiModel: textField('Модель Gemini для генерации по умолчанию (id из gemini_models; по умолчанию gemini-2.5-flash)').volatile(),
+      geminiEmbedModel: textField('Модель embeddings по умолчанию (по умолчанию gemini-embedding-001)').volatile(),
+      vertexProject: textField('Vertex AI: ID проекта Google Cloud (можно задать GOOGLE_CLOUD_PROJECT)').volatile(),
+      vertexLocation: textField('Vertex AI: регион, например global или us-central1 (по умолчанию global)').volatile(),
       profile: textField('Профиль Google-аккаунта (default или имя профиля, например work)').volatile(),
       readOnly: Schema.boolean().description('Read-only: запретить изменяющие Google-инструменты (отправка, удаление, создание, изменение, выдача прав).').default(false).volatile(),
       confirmMutations: Schema.boolean().description('Подтверждать через DSH изменяющие Google-инструменты (по умолчанию включено).').default(true).volatile(),
@@ -104,6 +110,18 @@ export const Config = supportsVolatile(Schema)
         .description('Сколько минут действует ссылка входа (по умолчанию 15)')
         .default(15)
         .volatile(),
+      geminiTimeoutMs: Schema.number()
+        .description('Таймаут одного запроса Gemini, мс (по умолчанию 120000)')
+        .default(120000)
+        .volatile(),
+      geminiMaxOutputTokens: Schema.number()
+        .description('Предел токенов ответа Gemini по умолчанию, 1–65536 (по умолчанию 2048)')
+        .default(2048)
+        .volatile(),
+      confirmGemini: Schema.boolean()
+        .description('Подтверждать через DSH платные запросы Gemini: генерацию и embeddings (по умолчанию включено).')
+        .default(true)
+        .volatile(),
     })
   : undefined;
 
@@ -117,7 +135,20 @@ export function apply(ctx, config) {
   const store = createStore(ctx, cfg);
   const oauth = createOAuth(ctx, cfg, store);
   const google = createGoogle(cfg, oauth);
-  const disposers = buildTools({ cfg, oauth, google }).map((definition) =>
+  // Vertex AI получает отдельный грант cloud-platform: он не расширяет и не ломает доступ Workspace.
+  const vertexCfg = { ...cfg, profile: cfg.profile === 'default' ? 'vertex' : cfg.profile + '-vertex', scopes: VERTEX_SCOPES };
+  const vertexStore = createStore(ctx, vertexCfg);
+  const vertexOAuth = createOAuth(ctx, vertexCfg, vertexStore, {
+    toolName: 'gemini_auth',
+    includeGrantedScopes: false,
+    signInHint: 'Vertex AI: вход не выполнен. Вызовите gemini_auth action=start, откройте ссылку и подтвердите доступ cloud-platform.',
+    clientSetupHint: 'Vertex AI использует тот же OAuth-клиент, что и Google Workspace. Укажите clientId и clientSecret в настройках плагина google-workspace.',
+    successMessage:
+      'Vertex AI подключён. Закройте эту вкладку и вернитесь в DeepSeek Harness — агент проверит вход через gemini_auth action=status. ' +
+      'Если это не тот аккаунт, выполните gemini_auth action=forget и войдите снова.',
+  });
+  const gemini = createGemini(cfg, vertexOAuth);
+  const disposers = buildTools({ cfg, oauth, google, gemini }).map((definition) =>
     ctx.tools.register(definition),
   );
   for (const definition of buildEcosystemTools({ ctx, cfg })) disposers.push(ctx.tools.register(definition));
@@ -132,9 +163,13 @@ export function apply(ctx, config) {
       const offPre = ctx.on('tools/pre-execute', async (exec, next) => {
         let decision;
         try { decision = classifyGoogleTool(exec.name, exec.arguments); } catch { decision = { google: false, mutating: false }; }
-        if (!decision.google || !decision.mutating) return next();
-        if (cfg.readOnly) return { kind: 'deny', reason: 'Google Workspace: включён read-only режим. Изменяющие Google-операции запрещены; отключите readOnly в настройках плагина, чтобы разрешить их с подтверждением.' };
-        if (cfg.confirmMutations) return { kind: 'ask', reason: 'Подтвердите изменение Google: ' + exec.name + '. Проверьте параметры операции; отмена оставит данные без изменений.', displayReason: { en: 'Confirm Google change: ' + exec.name, ru: 'Подтвердите изменение Google: ' + exec.name } };
+        if (!decision.google) return next();
+        if (decision.mutating) {
+          if (cfg.readOnly) return { kind: 'deny', reason: 'Google Workspace: включён read-only режим. Изменяющие Google-операции запрещены; отключите readOnly в настройках плагина, чтобы разрешить их с подтверждением.' };
+          if (cfg.confirmMutations) return { kind: 'ask', reason: 'Подтвердите изменение Google: ' + exec.name + '. Проверьте параметры операции; отмена оставит данные без изменений.', displayReason: { en: 'Confirm Google change: ' + exec.name, ru: 'Подтвердите изменение Google: ' + exec.name } };
+          return next();
+        }
+        if (decision.billable && cfg.confirmGemini) return { kind: 'ask', reason: 'Подтвердите платный запрос Gemini: ' + exec.name + '. Он расходует квоту или средства Google AI Studio / Vertex AI. Проверьте модель и параметры запроса.', displayReason: { en: 'Confirm billable Gemini request: ' + exec.name, ru: 'Подтвердите платный запрос Gemini: ' + exec.name } };
         return next();
       });
       if (typeof offPre === 'function') cleanups.push(offPre);
@@ -142,7 +177,9 @@ export function apply(ctx, config) {
         let decision;
         try { decision = classifyGoogleTool(exec.name, exec.arguments); } catch { return; }
         if (!decision.google) return;
-        auditAppend({ ts: new Date().toISOString(), tool: exec.name, mutating: decision.mutating, args: sanitizeArgs(exec.arguments), isError: Boolean(result?.isError) });
+        const entry = { ts: new Date().toISOString(), tool: exec.name, mutating: decision.mutating, args: sanitizeArgs(exec.arguments), isError: Boolean(result?.isError) };
+        if (decision.billable) entry.billable = true;
+        auditAppend(entry);
       });
       if (typeof offResult === 'function') cleanups.push(offResult);
     }
@@ -168,6 +205,7 @@ export function apply(ctx, config) {
       // Скиллы уже могли быть выгружены хостом.
     }
     oauth.dispose();
+    vertexOAuth.dispose();
     for (const dispose of disposers) {
       if (typeof dispose === 'function') dispose();
     }

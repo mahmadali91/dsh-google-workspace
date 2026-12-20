@@ -8,6 +8,14 @@
 - Текущий набор: documents, spreadsheets, drive, gmail.modify, gmail.send, calendar, tasks, contacts, analytics.readonly, webmasters.readonly, presentations, forms.body.readonly, forms.responses.readonly, chat.spaces.readonly, chat.messages, chat.messages.create, meetings.space.created, meetings.space.readonly, userinfo.email (+ openid).
 - При изменении набора прав: `gws_auth action=forget`, затем `action=start`; `status` покажет missingScopes.
 
+## Gemini: Developer API и Vertex AI (внутри dsh-google-workspace 0.11+)
+
+- **Developer API** не использует OAuth плагина: это API-ключ `geminiApiKey` (секретное поле настроек) или `GEMINI_API_KEY` / `GOOGLE_API_KEY`. Ключ передаётся в заголовке `x-goog-api-key`, не пишется в auditLog и редактируется в ошибках.
+- **Vertex AI** переиспользует тот же Desktop OAuth-клиент, но проходит отдельное согласие `gemini_auth action=start`. Запрашиваются только `cloud-platform`, `openid` и `userinfo.email`; ссылка Vertex не включает `include_granted_scopes` и не наследует права Workspace.
+- Грант Vertex хранится отдельно: credentials `dsh-google-workspace/vertex` (для другого `profile` — `dsh-google-workspace/<profile>-vertex`), fallback `grant.vertex.json` с правами 0600.
+- `gemini_auth action=forget` очищает только Vertex-грант; `gws_auth action=forget` — только Workspace. API-ключ удаляется в настройках/окружении вручную.
+- Vertex использует проекты `vertexProject` и регион `vertexLocation`; включите `aiplatform.googleapis.com`, биллинг и роль `roles/aiplatform.user`. Подробнее — [GEMINI.md](GEMINI.md).
+
 ## gwscli
 
 Собственный OAuth-клиент, настраивается `gwscli auth setup --oauth_client_file=...`, затем `gwscli auth login`. Рекомендуемый первый вход — `--bundle=readonly`. Токены gwscli хранит в своём каталоге (`~/.gwscli`), отдельно от dsh-google-workspace.

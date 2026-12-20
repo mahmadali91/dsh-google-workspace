@@ -3,7 +3,7 @@
 ## 1. Менеджер
 
 ```sh
-dsh plugin add dsh-google-workspace@0.10.1
+dsh plugin add dsh-google-workspace@0.11.0
 ```
 или через Plugins → Add plugin → dsh-google-workspace. После установки перезапустите DSH. Всё уже включено в один плагин; отдельный dsh-google-integrations не нужен.
 

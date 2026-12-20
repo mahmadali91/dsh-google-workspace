@@ -1,10 +1,21 @@
-# Состояние Google Ecosystem (2026-12-16, dsh-google-workspace 0.10.1)
+# Состояние Google Ecosystem (2026-12-20, dsh-google-workspace 0.11.0)
 
 Всё реализовано в одном плагине dsh-google-workspace. Отдельный плагин dsh-google-integrations не используется: удалён из профиля и локальной папки; его прежний GitHub-репозиторий архивирован (удаление недоступно без scope delete_repo).
 
-## Работает и проверено
+## 0.11.0 — Gemini Developer API и Vertex AI внутри того же плагина
 
-- npm: dsh-google-workspace@0.10.1 опубликован (registry latest 0.10.1) и установлен в профиль DSH из registry как пакет (не локальная ссылка): 69 инструментов и 24 навыка (19 сценариев/ролей + 5 router-скиллов), 3 инструмента менеджера.
+- Реализованы 5 новых инструментов в существующем `dsh-google-workspace`: `gemini_auth`, `gemini_models`, `gemini_generate`, `gemini_count_tokens`, `gemini_embed`. Итого 74 инструмента (71 Google API + 3 Integration Manager), 24 навыка и 38 официальных Google Agent Skills. Отдельного плагина нет.
+- **Developer API:** секретное поле `geminiApiKey` или `GEMINI_API_KEY` / `GOOGLE_API_KEY`; запросы на `generativelanguage.googleapis.com/v1beta` с заголовком `x-goog-api-key`; ключ не пишется в логи и вырезается из ошибок.
+- **Vertex AI:** `vertexProject` + `vertexLocation` (по умолчанию `global`), тот же Desktop OAuth-клиент, но отдельный грант: credentials `dsh-google-workspace/vertex` (fallback `grant.vertex.json`, 0600), scopes только `cloud-platform`, `openid`, e-mail, без `include_granted_scopes`. `gemini_auth action=start|status|forget`; forget удаляет только Vertex-грант, API-ключ не меняется.
+- **Возможности:** явный или автоматический провайдер, списки моделей Developer API и Vertex publishers, `generateContent` с prompt/contents/system/temperature/maxOutputTokens/jsonSchema, `countTokens`, embeddings (`batchEmbedContents` у Developer; `gemini-embedding-001:predict` по одному тексту на запрос у Vertex), до 8 текстов, размерность по умолчанию 768.
+- **Защита и стоимость:** `confirmGemini: true` по умолчанию требует DSH-подтверждение для платных `gemini_generate`/`gemini_embed`; auditLog получает `billable: true` и усечённые аргументы без ключа. `readOnly`/`confirmMutations` относятся к изменениям данных Google. Новые настройки: `geminiModel`, `geminiEmbedModel`, `geminiTimeoutMs` (120000), `geminiMaxOutputTokens` (2048).
+- **Проверки 20.12.2026:** `npm run check` — все шесть наборов проходят: smoke (19 проверок, регистрация 74 инструментов, схемы, локали en/ru/zh, версия 0.11.0), api flow (27), expanded flow, новый gemini flow (оба провайдера, авторизация, генерация/JSON-схема, токены, embeddings, подтверждения, OAuth-ссылка, редактирование ключа), ecosystem flow, oauth flow. CI запускает эти шесть наборов на Node 20 и 22.
+- **Живые платные вызовы:** требуют API-ключ Gemini и/или проект Vertex с включённым API, биллингом и согласием пользователя. В этой проверке ключ Gemini не предоставлен, Vertex OAuth-грант не выдавался — оба провайдера проверены на заглушках официальных REST-ответов, но не оплаченными живыми запросами. Для включения: `geminiApiKey` → `gemini_models`; либо `vertexProject` → `gemini_auth action=start` → `status` → `gemini_models` с `provider=vertex`.
+
+## История проверок Workspace (0.10.1)
+
+
+- На 0.10.1: npm dsh-google-workspace@0.10.1 опубликован и установлен в профиль DSH из registry как пакет (не локальная ссылка): 69 инструментов и 24 навыка (19 сценариев/ролей + 5 router-скиллов), 3 инструмента менеджера. В 0.11.0 к ним добавлены 5 инструментов Gemini с сохранением прежних.
 - Google Integration Manager: google_integrations_status, google_integrations_registry, google_integrations_skill. Ленивая загрузка официального gcloud SKILL.md проверена через инструмент.
 - Реестр: 38 официальных навыков (Google Cloud 17, Firebase 15, Ads API 3, Analytics 2, gwscli 1) с закреплёнными коммитами, лицензиями и THIRD_PARTY_NOTICES.
 - Безопасность: readOnly, confirmMutations (DSH tools/pre-execute, по умолчанию включено), auditLog JSONL; MCP-инструменты Google классифицируются fail-closed (неизвестное имя требует подтверждения); проверки deny/ask/allow; запись в audit.log работает.

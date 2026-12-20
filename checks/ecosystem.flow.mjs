@@ -77,7 +77,7 @@ const ctx3 = { tools: { register: (def) => (capturedTools.set(def.name, def), ()
 apply(ctx3, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
 const run = (name, args) => capturedTools.get(name).execute(args ?? {}, {});
 const status = await run('google_integrations_status');
-assert.equal(status.package.version, '0.10.1');
+assert.equal(status.package.version, '0.11.0');
 assert.equal(status.safety.confirmMutations, true);
 assert.equal(status.skillGroups.find((g) => g.router === 'google-firebase').upstream.length, 15);
 const registry = await run('google_integrations_registry');
@@ -87,4 +87,4 @@ const official = await run('google_integrations_skill', { group: 'google-analyti
 assert.match(official.text, /Google Analytics/);
 await assert.rejects(() => run('google_integrations_skill', { group: 'google-analytics', name: 'google-analytics-data-api-basics', file: '../../google-cloud/upstream/gcloud/SKILL.md' }), /выходит за пределы/);
 await assert.rejects(() => run('google_integrations_skill', { group: 'google-cloud', name: 'нет-такого' }), /не найден/);
-console.log('ok   ecosystem: 69 instruments, 38 official skills, safety gate/read-only/audit and lazy skill loading');
+console.log('ok   ecosystem: 74 instruments, 38 official skills, safety gate/read-only/audit and lazy skill loading');

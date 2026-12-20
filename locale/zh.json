@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Google Workspace：文档、表格、幻灯片、邮件与分析",
-    "description": "面向 DeepSeek Harness 的 Google 生态系统：69 个工具和 24 个技能（19 个场景/角色技能 + 5 个路由技能），涵盖文档、表格、幻灯片、云端硬盘、Gmail、日历、任务、联系人、表单、Google Chat、Meet、Google Analytics 4 和 Google Search Console。还包括 3 个 Google Integration Manager 工具、5 个路由分组中的 38 个官方 Google Agent Skills（Cloud、Firebase、Ads、Analytics、gwscli），以及适用于 Firebase、Analytics、Ads 和 Workspace 的 MCP（Gmail、Drive 和 Calendar：只读 scope、按需加载工具）。使用你自己的 Google Cloud OAuth 客户端（Desktop app）登录一次：调用 gws_auth action=start。请求完整 Drive 权限、Gmail（标签、草稿、发送）、日历、任务、联系人、幻灯片，以及 Forms、Chat、Meet、GA4 和 Search Console 的只读权限；refresh token 保存在 DSH credentials 中。编辑立即生效；邮件附件最大 24 MB。支持 readOnly、变更确认和 auditLog。Chat 与 Meet 需要 Google Workspace 账号。"
+    "description": "面向 DeepSeek Harness 的 Google 生态系统：74 个工具和 24 个技能（19 个场景/角色技能 + 5 个路由技能），涵盖文档、表格、幻灯片、云端硬盘、Gmail、日历、任务、联系人、表单、Google Chat、Meet、Google Analytics 4 和 Google Search Console。Gemini 也内置在同一插件中：通过 API 密钥使用 Developer API，或通过独立 OAuth 使用 Vertex AI（gemini_auth、gemini_models、gemini_generate、gemini_count_tokens、gemini_embed）。还包括 3 个 Google Integration Manager 工具、5 个路由分组中的 38 个官方 Google Agent Skills（Cloud、Firebase、Ads、Analytics、gwscli），以及适用于 Firebase、Analytics、Ads 和 Workspace 的 MCP（Gmail、Drive 和 Calendar：只读 scope、按需加载工具）。使用你自己的 Google Cloud OAuth 客户端（Desktop app）登录一次：调用 gws_auth action=start。请求完整 Drive 权限、Gmail（标签、草稿、发送）、日历、任务、联系人、幻灯片，以及 Forms、Chat、Meet、GA4 和 Search Console 的只读权限；refresh token 保存在 DSH credentials 中。编辑立即生效；邮件附件最大 24 MB。支持 readOnly、变更确认和 auditLog。Chat 与 Meet 需要 Google Workspace 账号。"
   }
 }

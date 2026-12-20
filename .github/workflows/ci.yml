@@ -34,5 +34,11 @@ jobs:
       - name: Expanded flow (new tools and skills against a stubbed Google API)
         run: node checks/expanded.flow.mjs
 
+      - name: Gemini flow (Developer API key + Vertex AI OAuth, stubbed providers)
+        run: node checks/gemini.flow.mjs
+
+      - name: Ecosystem flow (manager, safety gate, read-only, audit)
+        run: node checks/ecosystem.flow.mjs
+
       - name: OAuth flow (loopback redirect, PKCE, token refresh)
         run: node checks/oauth.flow.mjs

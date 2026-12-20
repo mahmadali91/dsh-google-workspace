@@ -108,7 +108,7 @@ check('range: строка передаётся как есть, пустая �
   assert.throws(() => toRange(undefined, undefined), /range/);
 });
 
-check('apply регистрирует шестьдесят девять инструментов', async () => {
+check('apply регистрирует семьдесят четыре инструмента', async () => {
   const registered = [];
   const ctx = {
     tools: { register: (definition) => (registered.push(definition), () => {}) },
@@ -148,6 +148,11 @@ check('apply регистрирует шестьдесят девять инст
       "gdrive_search",
       "gdrive_share",
       "gdrive_trash",
+      "gemini_auth",
+      "gemini_count_tokens",
+      "gemini_embed",
+      "gemini_generate",
+      "gemini_models",
       "gforms_get",
       "gforms_responses",
       "gmail_attachment",
@@ -378,7 +383,7 @@ check('apply регистрирует скиллы через сервис skill
     effect: () => {},
   };
   apply(ctx, { tokenFile: '/tmp/nonexistent-dsh-google/grant.json' });
-  assert.equal(toolsRegistered.length, 69);
+  assert.equal(toolsRegistered.length, 74);
   assert.equal(skillsRegistered.length, 24);
   for (const skill of skillsRegistered) {
     assert.match(skill.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -388,16 +393,16 @@ check('apply регистрирует скиллы через сервис skill
   }
 });
 
-check('локализация и версия: en/ru/zh и 0.10.1', () => {
+check('локализация и версия: en/ru/zh и 0.11.0', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.10.1');
+  assert.equal(pkg.version, '0.11.0');
   assert.equal(PACKAGE.version, pkg.version);
   assert.ok(existsSync(new URL('../README.zh.md', import.meta.url)));
   const titles = new Set();
   for (const code of ['en', 'ru', 'zh']) {
     const locale = JSON.parse(readFileSync(new URL('../locale/' + code + '.json', import.meta.url), 'utf8'));
     assert.ok(locale.meta?.title?.length > 5, code);
-    assert.ok(locale.meta.description.includes('69'), code);
+    assert.ok(locale.meta.description.includes('74'), code);
     assert.ok(locale.meta.description.includes('24'), code);
     titles.add(locale.meta.title);
   }

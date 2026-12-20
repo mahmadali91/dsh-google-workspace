@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0] — 2026-12-20
+
+### Gemini внутри того же плагина: Developer API по API-ключу и Vertex AI по OAuth
+
+- В существующий `dsh-google-workspace` добавлены 5 инструментов (итого 74): `gemini_auth`, `gemini_models`, `gemini_generate`, `gemini_count_tokens`, `gemini_embed`. Отдельный плагин не нужен; прежние 69 инструментов и 24 навыка сохранены.
+- **Gemini Developer API:** поля `geminiApiKey` (секретное) или `GEMINI_API_KEY` / `GOOGLE_API_KEY`, по умолчанию модель `gemini-2.5-flash`. Запросы идут на `generativelanguage.googleapis.com/v1beta`, ключ — только в заголовке `x-goog-api-key`; ключ и Bearer-токены вырезаются из ошибок и не пишутся в auditLog.
+- **Vertex AI:** поля `vertexProject`, `vertexLocation` (по умолчанию `global`), та же OAuth-консоль, но отдельный грант `cloud-platform` + `openid` + e-mail. Согласие — `gemini_auth action=start` без `include_granted_scopes`, поэтому доступ Workspace не расширяется. Грант хранится как credentials `dsh-google-workspace/vertex` (или `grant.vertex.json`), `action=forget` удаляет только его.
+- **Единый интерфейс:** `provider=auto` (ключ → Developer API, иначе проект → Vertex AI) либо явный `developer`/`vertex`. Поддержаны списки моделей, `generateContent` с `prompt`/`contents`, системной инструкцией, температурой, лимитом токенов и JSON Schema (`responseJsonSchema`), `countTokens`, embeddings (`batchEmbedContents` у Developer, `gemini-embedding-001:predict` по одному тексту у Vertex). До 8 текстов и размерность по умолчанию 768.
+- **Безопасность и стоимость:** `gemini_generate` и `gemini_embed` помечены `billable`; новое поле `confirmGemini` (по умолчанию `true`) спрашивает подтверждение DSH. `readOnly`/`confirmMutations` по-прежнему отвечают только за изменения данных Google. Добавлены таймаут `geminiTimeoutMs` (120000), лимит `geminiMaxOutputTokens` (2048) и редактирование временных 429/5xx.
+- **Проверки:** новый `checks/gemini.flow.mjs` (и `npm run check:gemini`) покрывает оба провайдера на заглушке: URL, заголовки, модели, генерацию/JSON-схему, `countTokens`, embeddings, валидацию, подтверждения, read-only, отдельный OAuth, `forget` и сокрытие ключа. CI запускает Gemini и ecosystem потоки.
+- **Документация:** новый [docs/GEMINI.md](docs/GEMINI.md), обновлены README, README.zh, локали en/ru/zh, конфигурация, FAQ и ограничения. Счётчики: 74 инструмента (71 Google API + 3 Integration Manager), 24 навыка, 38 официальных Google Agent Skills.
+- **Ограничения 0.11.0:** только нестриминговый `generateContent` (первый candidate), без Files API, кеша, tuning, function calling, Imagen/Veo и Live API. Живые платные запросы требуют API-ключ или проект Vertex с включённым API и биллингом; автоматическая проверка выполняется на заглушках.
 ## [0.10.1] — 2026-12-16
 
 ### Исправление документации: автопереподключение Workspace MCP
