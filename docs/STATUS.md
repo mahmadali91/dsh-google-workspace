@@ -1,15 +1,19 @@
-# Состояние Google Ecosystem (2026-12-20, dsh-google-workspace 0.12.1)
+# Состояние Google Ecosystem (обновлено 2026-12-26, dsh-google-workspace 0.12.1)
 
 Всё реализовано в одном плагине dsh-google-workspace. Отдельный плагин dsh-google-integrations не используется: удалён из профиля и локальной папки; его прежний GitHub-репозиторий архивирован (удаление недоступно без scope delete_repo).
 
 ## 0.12.1 — живая проверка Gemini и актуальная модель по умолчанию
 
 - Пользователь сохранил новый API-ключ через `gemini_auth action=setup`; `gemini_auth action=status` показывает `apiKeyConfigured: true`, `defaultProvider: developer`.
-- После смены сетевого региона (интернет-выход теперь NL, Амстердам) `gemini_models` успешно вернул 61 модель Developer API. `gemini_count_tokens` для `gemini-3.5-flash-lite` и `gemini-4-hydrogen` и `gemini-4-carbon` прошёл.
-- Живой `gemini_generate` на `gemini-3.5-flash-lite` (с подтверждением DSH) успешно вернул: «Искусственный интеллект — это способность компьютерных систем выполнять задачи, обычно требующие человеческого интеллекта.» `finishReason: STOP`, usage prompt20/candidates22/total42. Это подтверждает, что сохранённый ключ, плагин 0.12.0 и сетевой путь Developer API работают в поддерживаемом регионе.
+- 20.12.2026 после смены сетевого региона (тогда интернет-выход был NL, Амстердам) `gemini_models` успешно вернул 61 модель Developer API. `gemini_count_tokens` для `gemini-3.5-flash-lite`, `gemini-4-hydrogen` и `gemini-4-carbon` прошёл.
+- Первая живая генерация на явно указанной `gemini-3.5-flash-lite` (с подтверждением DSH, под управлением 0.12.0) успешно вернула: «Искусственный интеллект — это способность компьютерных систем выполнять задачи, обычно требующие человеческого интеллекта.» `finishReason: STOP`, usage prompt20/candidates22/total42. Это подтвердило, что сохранённый ключ и сетевой путь Developer API работают в поддерживаемом регионе.
 - **Исправлено в 0.12.1:** прежняя модель по умолчанию `gemini-2.5-flash` получила от Google 404 «no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite». `DEFAULT_GEMINI_MODEL` заменена на `gemini-3.5-flash-lite`, документация и тестовые заглушки обновлены. Все семь наборов проверок проходят, версия 0.12.1.
 - Попытка `generateContent` на `gemini-4-hydrogen` (модель из примера пользователя) вернула 503 «currently experiencing high demand»; `countTokens` для неё проходил. Это временная доступность модели у Google; поддержка Interactions API в 0.12.1 не добавлялась.
-- Vertex AI пока не настроен: OAuth-грант и проект не создавались, проверен только Developer API.
+- После обновления локального плагина до 0.12.1 проверен именно путь по умолчанию: `gemini_count_tokens` без `model` вернул `model: gemini-3.5-flash-lite`, `totalTokens: 9`; `gemini_generate` без `model` (с подтверждением DSH) вернул «Да.», `finishReason: STOP`, usage prompt13/candidates2/total15.
+- Vertex AI: 20.12.2026 пользователь выбрал проект `gen-lang-client-0968582931` (Default Gemini Project), в нём включён `aiplatform.googleapis.com`. В credentials сохранены `vertexProject` и `location: global`; отдельный OAuth пройден (`authorized: true`, `verified: true`, scopes `cloud-platform`, `openid`, e-mail). API-ключ Developer API при этом не менялся.
+- Живые `gemini_models(provider=vertex)` и `gemini_count_tokens(provider=vertex)` вернули 403 «This API method requires billing to be enabled»; `gcloud billing projects describe` показывает `billingEnabled=False`. Пользователь отказался активировать биллинг и вводить карту, поэтому успешных вызовов Vertex и списаний нет; этот доступ не используется, рабочий провайдер — Developer API.
+- **Публикация 0.12.1:** npm `latest` — 0.12.1 (`gitHead` 6090a4322413a562108a717387c676bf5d7db7d2), GitHub release и аннотированный тег `v0.12.1` указывают на тот же коммит. В профиле desktop активна 0.12.1 из постоянной локальной копии; исходники, установленная копия и npm-архив сверены. PR #25027 смержен в awesome-dsh-plugin 20.12.2026, карточка dshmarket.com отвечает 200 и показывает `Verified npm package v0.12.1`, 74 инструмента и 24 навыка. Запись 1024Store в PR #1235 обновлена до 0.12.1, но PR ещё ждёт ручного ревью мейнтейнера.
+- **Сетевой регион 24.12 и 26.12.2026:** интернет-выход RU; `gemini_count_tokens` вернул 400 «User location is not supported for API use» и без `model`, и с явно указанной `gemini-3.5-flash-lite`. Это ограничение текущего региона сети, а не регрессия 0.12.1: для повторной живой проверки нужен поддерживаемый регион.
 
 ## История: 0.12.0 — простая локальная настройка Gemini
 
